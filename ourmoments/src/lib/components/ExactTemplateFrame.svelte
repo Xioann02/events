@@ -38,6 +38,7 @@
     draft
     renderedTemplateId
     previewImageInputs
+    sourceWidth
     if (loaded) patchFrame()
   })
 

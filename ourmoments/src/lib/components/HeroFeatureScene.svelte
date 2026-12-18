@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte'
   import * as THREE from 'three'
+  import couplePhotoUrl from '../../assets/modern-couple.jpg'
 
   let canvas
 
@@ -65,33 +66,36 @@
       context.font = '500 15px Arial, sans-serif'
       context.letterSpacing = '3px'
       context.fillStyle = muted
-      context.fillText('TOGETHER WITH THEIR FAMILIES', 300, 168)
+      context.fillText('TOGETHER WITH THEIR FAMILIES', 300, 150)
       context.fillStyle = accent
       context.font = 'italic 400 42px Georgia, serif'
       context.letterSpacing = '0px'
-      context.fillText('You are invited', 300, 238)
+      context.fillText('You are invited', 300, 210)
+      context.fillStyle = '#d7d0c6'
+      context.beginPath()
+      context.roundRect(82, 246, 436, 220, 6)
+      context.fill()
+      context.strokeStyle = '#cbbfb2'
+      context.lineWidth = 1.5
+      context.stroke()
       context.fillStyle = ink
-      context.font = 'italic 400 68px Georgia, serif'
-      context.fillText('Sofia', 300, 342)
-      context.font = 'italic 400 33px Georgia, serif'
-      context.fillText('&', 300, 390)
-      context.font = 'italic 400 68px Georgia, serif'
-      context.fillText('James', 300, 472)
+      context.font = 'italic 400 52px Georgia, serif'
+      context.fillText('Sofia & James', 300, 536)
       context.font = '500 15px Arial, sans-serif'
       context.letterSpacing = '2px'
       context.fillStyle = muted
-      context.fillText('REQUEST THE PLEASURE OF YOUR COMPANY', 300, 536)
+      context.fillText('REQUEST THE PLEASURE OF YOUR COMPANY', 300, 584)
       context.strokeStyle = '#b7a99a'
       context.beginPath()
-      context.moveTo(220, 580)
-      context.lineTo(380, 580)
+      context.moveTo(220, 616)
+      context.lineTo(380, 616)
       context.stroke()
       context.fillStyle = ink
       context.font = '600 17px Arial, sans-serif'
-      context.fillText('SATURDAY · 18 OCTOBER · 18:30', 300, 632)
+      context.fillText('SATURDAY · 18 OCTOBER · 18:30', 300, 670)
       context.fillStyle = muted
       context.font = '500 15px Arial, sans-serif'
-      context.fillText('THE GLASSHOUSE · NICOSIA', 300, 674)
+      context.fillText('THE GLASSHOUSE · NICOSIA', 300, 712)
       context.textAlign = 'left'
     }
 
@@ -322,6 +326,34 @@
     const texture = new THREE.CanvasTexture(surface)
     texture.colorSpace = THREE.SRGBColorSpace
     texture.anisotropy = 4
+
+    if (type === 'invite') {
+      const photo = new Image()
+      photo.decoding = 'async'
+      photo.onload = () => {
+        const frame = { x: 82, y: 246, width: 436, height: 220 }
+        const scale = Math.max(frame.width / photo.naturalWidth, frame.height / photo.naturalHeight)
+        const width = photo.naturalWidth * scale
+        const height = photo.naturalHeight * scale
+
+        context.save()
+        context.beginPath()
+        context.roundRect(frame.x, frame.y, frame.width, frame.height, 6)
+        context.clip()
+        context.filter = 'grayscale(1) contrast(0.92) brightness(1.04)'
+        context.drawImage(
+          photo,
+          frame.x + (frame.width - width) / 2,
+          frame.y + (frame.height - height) / 2,
+          width,
+          height,
+        )
+        context.restore()
+        texture.needsUpdate = true
+      }
+      photo.src = couplePhotoUrl
+    }
+
     return texture
   }
 

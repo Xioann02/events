@@ -5,6 +5,31 @@ import receptionTableSample from '../assets/reception-table.jpg'
 import invitationDetailSample from '../assets/editorial-still-life.jpg'
 import celebrationSparklerSample from '../assets/sparkler-hero.jpg'
 
+const occasionCovers = {
+  birthday: ['birthday', 'A birthday cake with lit candles'],
+  'baby-shower': ['baby-shower', 'Knitted baby booties at a baby shower gift table'],
+  'gender-reveal': ['gender-reveal', 'A white cake with pink and blue balloons'],
+  christening: ['christening', 'An ivory baby outfit, soft shoes and white flowers on a linen table'],
+  engagement: ['engagement', 'A newly engaged couple smiling together'],
+  graduation: ['graduation', 'A graduation cap and rolled diploma'],
+  christmas: ['christmas', 'A candlelit Christmas table with evergreen garland and a lit tree'],
+  'boat-party': ['boat', 'An ivory and teak yacht deck overlooking the sea at sunset'],
+}
+
+function coverSample(occasionId, image) {
+  const portrait = image.clientHeight > image.clientWidth
+  if (occasionId === 'dinner') {
+    return portrait
+      ? ['/templates/occasion-photos/dinner-portrait.jpg', 'A candlelit dinner place setting']
+      : [receptionTableSample, 'A dinner table prepared for guests']
+  }
+  const cover = occasionCovers[occasionId]
+  if (!cover) return null
+  const [name, alt] = cover
+  const suffix = portrait ? '' : '-wide'
+  return [`/templates/occasion-photos/${name}${suffix}.jpg`, alt]
+}
+
 const gallerySamples = {
   wedding: [
     [modernCoupleSample, 'A couple walking together'],
@@ -12,29 +37,49 @@ const gallerySamples = {
     [invitationDetailSample, 'Invitation stationery and celebration details'],
   ],
   birthday: [
+    null,
     [celebrationSparklerSample, 'A sparkler glowing at a celebration'],
     [receptionTableSample, 'A dinner table set for a celebration'],
-    [invitationDetailSample, 'A celebration invitation detail'],
   ],
   'baby-shower': [
-    [invitationDetailSample, 'A soft-toned invitation and floral detail'],
+    null,
     [receptionTableSample, 'A table set for a family gathering'],
-    [modernCoupleSample, 'A family celebrating together'],
+    [invitationDetailSample, 'A soft-toned invitation and floral detail'],
+  ],
+  'gender-reveal': [
+    null,
+    [invitationDetailSample, 'Invitation stationery with flowers and confetti'],
+    [receptionTableSample, 'A table set for a family celebration'],
+  ],
+  christening: [
+    null,
+    [invitationDetailSample, 'Invitation stationery with flowers and candlelight'],
+    [receptionTableSample, 'A table set for a family reception'],
   ],
   engagement: [
-    [modernCoupleSample, 'A couple walking together'],
+    null,
     [celebrationSparklerSample, 'A sparkler glowing at a celebration'],
     [invitationDetailSample, 'Invitation stationery for a celebration'],
   ],
   graduation: [
+    null,
     [celebrationSparklerSample, 'A sparkler at a milestone celebration'],
     [receptionTableSample, 'A table set for a graduation gathering'],
-    [modernCoupleSample, 'Friends celebrating a milestone together'],
   ],
   dinner: [
-    [receptionTableSample, 'A dinner table prepared for guests'],
+    null,
     [invitationDetailSample, 'A place setting and paper detail'],
     [celebrationSparklerSample, 'Warm lights at an evening gathering'],
+  ],
+  christmas: [
+    null,
+    ['/templates/afterglow/candlelit-toast.jpg', 'Guests raising their glasses by candlelight'],
+    [invitationDetailSample, 'Invitation stationery with ribbons and candlelight'],
+  ],
+  'boat-party': [
+    null,
+    ['/templates/afterglow/candlelit-toast.jpg', 'Guests raising their glasses by candlelight'],
+    [invitationDetailSample, 'Invitation stationery and celebration details'],
   ],
 }
 
@@ -181,10 +226,14 @@ function patchGeneratedMarks(document, draft) {
   `
 }
 
-function patchHero(document, draft, templateId) {
+function patchHero(document, draft, templateId, occasion) {
   const title = document.querySelector('#couple-names')
   if (templateId === 'classic') setText('#couple-names', draft.title, document)
   else setSplitTitle(title, draft.title)
+
+  if (templateId === 'evergreen' || templateId === 'riviera') {
+    setText('.hero-copy > .eyebrow', draft.eyebrow, document)
+  }
 
   if (templateId === 'classic') {
     setText('.hero-heading > p', displayDate(draft), document)
@@ -222,19 +271,27 @@ function patchHero(document, draft, templateId) {
   if (heroPhoto) {
     if (!heroPhoto.dataset.ourmomentsDefaultSrc) {
       heroPhoto.dataset.ourmomentsDefaultSrc = heroPhoto.getAttribute('src') ?? ''
+      heroPhoto.dataset.ourmomentsDefaultAlt = heroPhoto.alt
       heroPhoto.dataset.ourmomentsDefaultObjectPosition = document.defaultView
         .getComputedStyle(heroPhoto)
         .objectPosition
     }
-    const coverSrc = draft.images?.cover || heroPhoto.dataset.ourmomentsDefaultSrc
-    if (heroPhoto.getAttribute('src') !== coverSrc) heroPhoto.setAttribute('src', coverSrc)
-    const figure = heroPhoto.closest('.hero-photo')
     const hasUploadedCover = Boolean(draft.images?.cover)
+    const sample = hasUploadedCover ? null : coverSample(occasion.id, heroPhoto)
+    const [coverSrc, alt] = hasUploadedCover
+      ? [draft.images.cover, `Cover photo for ${draft.title}`]
+      : sample ?? [
+        heroPhoto.dataset.ourmomentsDefaultSrc,
+        heroPhoto.dataset.ourmomentsDefaultAlt,
+      ]
+    if (heroPhoto.getAttribute('src') !== coverSrc) heroPhoto.setAttribute('src', coverSrc)
+    if (heroPhoto.alt !== alt) heroPhoto.alt = alt
+    const figure = heroPhoto.closest('.hero-photo')
     const coverPosition = normalizeCoverPosition(draft.images?.coverPosition)
     const coverZoom = normalizeCoverZoom(draft.images?.coverZoom)
     heroPhoto.style.objectPosition = hasUploadedCover
       ? `${coverPosition.x}% ${coverPosition.y}%`
-      : heroPhoto.dataset.ourmomentsDefaultObjectPosition
+      : sample ? 'center' : heroPhoto.dataset.ourmomentsDefaultObjectPosition
     heroPhoto.classList.toggle('ourmoments-draggable', hasUploadedCover)
     figure?.classList.toggle('ourmoments-custom-cover', hasUploadedCover)
     if (hasUploadedCover) {
@@ -410,12 +467,12 @@ function patchGallery(document, draft, occasion) {
   }
 
   const galleryImages = [...document.querySelectorAll('.slideshow-frame > img')]
-  const samples = gallerySamples[draft.occasionId] ?? gallerySamples.wedding
+  const samples = gallerySamples[occasion.id] ?? gallerySamples.wedding
+  const slideNumber = Number.parseInt(document.querySelector('.slideshow-frame .slide-counter')?.textContent, 10)
   galleryImages.forEach((image, index) => {
-    if (!image.dataset.ourmomentsDefaultSrc) {
-      image.dataset.ourmomentsDefaultSrc = image.getAttribute('src') ?? ''
-    }
-    const [gallerySrc, alt] = samples[index % samples.length]
+    const sampleIndex = Number.isFinite(slideNumber) ? slideNumber - 1 : index
+    if (sampleIndex < 0 || sampleIndex >= samples.length) return
+    const [gallerySrc, alt] = samples[sampleIndex] ?? coverSample(occasion.id, image)
     if (image.getAttribute('src') !== gallerySrc) image.setAttribute('src', gallerySrc)
     if (image.getAttribute('alt') !== alt) image.setAttribute('alt', alt)
   })
@@ -433,7 +490,12 @@ export function applyDraftToTemplate(document, draft, templateId) {
   document.documentElement.lang = 'en'
   document.title = `${draft.title} — ${formatEventDate(draft.date)}`
 
-  patchHero(document, draft, templateId)
+  for (const [sectionId, selector] of Object.entries(managedSectionSelectors)) {
+    const section = document.querySelector(selector)
+    if (section) section.hidden = !draft.sections[sectionId]
+  }
+
+  patchHero(document, draft, templateId, occasion)
   patchGeneratedMarks(document, draft)
   patchCountdown(document, draft)
   patchInvitation(document, draft, occasion)
@@ -442,11 +504,6 @@ export function applyDraftToTemplate(document, draft, templateId) {
   patchFaq(document, draft, occasion)
   patchGallery(document, draft, occasion)
   patchFooter(document, draft)
-
-  for (const [sectionId, selector] of Object.entries(managedSectionSelectors)) {
-    const section = document.querySelector(selector)
-    if (section) section.hidden = !draft.sections[sectionId]
-  }
 }
 
 export function templateUrl(templateId) {

@@ -7,6 +7,7 @@
   import EditorShell from './lib/components/EditorShell.svelte'
   import PreviewModal from './lib/components/PreviewModal.svelte'
   import Storefront from './lib/components/Storefront.svelte'
+  import { getTemplate } from './lib/catalog.js'
   import { createDashboardData, createSampleMessage, createSampleVendor } from './lib/dashboard-data.js'
   import { getPlan } from './lib/plans.js'
   import { cartTotal, createCartItem, createDraft, createPlanCartItem, adaptDraftToOccasion } from './lib/draft.js'
@@ -119,7 +120,7 @@
 
     if (templateId) {
       const fromDashboard = params.get('source') === 'dashboard' && purchasedSites[0]
-      selectedOccasionId = params.get('occasion') ?? selectedOccasionId
+      selectedOccasionId = params.get('occasion') ?? featuredOccasion(templateId)
       draft = fromDashboard ? clonePurchasedDraft(purchasedSites[0]) : createDraft(selectedOccasionId, templateId)
       editingPurchased = Boolean(fromDashboard)
       screen = 'editor'
@@ -131,8 +132,12 @@
     screen = 'home'
   }
 
+  function featuredOccasion(templateId) {
+    return getTemplate(templateId).featuredOccasionId ?? selectedOccasionId
+  }
+
   function openEditor(templateId, updateHistory = true) {
-    draft = createDraft(selectedOccasionId, templateId)
+    draft = createDraft(featuredOccasion(templateId), templateId)
     previewDraft = null
     editingPurchased = false
     screen = 'editor'
@@ -213,7 +218,7 @@
   }
 
   function previewTemplate(templateId) {
-    previewDraft = createDraft(selectedOccasionId, templateId)
+    previewDraft = createDraft(featuredOccasion(templateId), templateId)
   }
 
   function savePurchasedDraft() {

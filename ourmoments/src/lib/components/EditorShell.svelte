@@ -1,6 +1,7 @@
 <script>
   import { tick } from 'svelte'
-  import { getOccasion, getTemplate, occasions, sectionOrder, templates } from '../catalog.js'
+  import { getOccasion, getTemplate, selectableOccasions, templates } from '../catalog.js'
+  import ExactTemplateFrame from './ExactTemplateFrame.svelte'
   import LogoMark from './LogoMark.svelte'
   import PreviewFrame from './PreviewFrame.svelte'
 
@@ -18,13 +19,22 @@
 
   let previewMode = $state('desktop')
   let mobilePane = $state('edit')
+  let templatePickerOpen = $state(false)
+  let templateSearch = $state('')
+  let templatePage = $state(0)
+  let templateSearchInput = $state()
   let statusMessage = $state('Your live preview is ready.')
   let statusTimer
+  const templatePageSize = 6
 
   let occasion = $derived(getOccasion(draft.occasionId))
   let template = $derived(getTemplate(draft.templateId))
   let primaryLabel = $derived(primaryActionLabel || 'Choose a plan')
-  let hiddenSections = $derived(sectionOrder.filter((sectionId) => !draft.sections[sectionId]))
+  let filteredTemplates = $derived(
+    templates.filter((item) => `${item.name} ${item.personality}`.toLowerCase().includes(templateSearch.trim().toLowerCase())),
+  )
+  let templatePageCount = $derived(Math.max(1, Math.ceil(filteredTemplates.length / templatePageSize)))
+  let visibleTemplates = $derived(filteredTemplates.slice(templatePage * templatePageSize, (templatePage + 1) * templatePageSize))
 
   function announce(message) {
     statusMessage = message
@@ -34,21 +44,46 @@
     }, 2600)
   }
 
-  async function removeSection(sectionId) {
+  async function hideSection(sectionId) {
     draft.sections[sectionId] = false
-    announce(`${occasion.sectionLabels[sectionId]} section removed. You can restore it below.`)
+    document.querySelector(`[data-editor-section="${sectionId}"]`)?.removeAttribute('open')
+    announce(`${occasion.sectionLabels[sectionId]} section hidden. Use the eye button to show it again.`)
     await tick()
-    document.querySelector(`[data-restore-section="${sectionId}"]`)?.focus()
+    document.querySelector(`[data-show-section="${sectionId}"]`)?.focus()
   }
 
-  function restoreSection(sectionId) {
+  async function showSection(event, sectionId) {
+    event.preventDefault()
+    event.stopPropagation()
     draft.sections[sectionId] = true
-    announce(`${occasion.sectionLabels[sectionId]} section restored.`)
+    announce(`${occasion.sectionLabels[sectionId]} section is visible again.`)
+    await tick()
+    const section = document.querySelector(`[data-editor-section="${sectionId}"]`)
+    if (section) section.open = true
+  }
+
+  function preventHiddenSectionToggle(event, sectionId) {
+    if (!draft.sections[sectionId]) event.preventDefault()
   }
 
   function chooseTemplate(templateId) {
     draft.templateId = templateId
     onTemplateChange(templateId)
+    templatePickerOpen = false
+    announce(`${getTemplate(templateId).name} template selected.`)
+  }
+
+  async function openTemplatePicker() {
+    templateSearch = ''
+    templatePage = Math.floor(Math.max(0, templates.findIndex((item) => item.id === draft.templateId)) / templatePageSize)
+    templatePickerOpen = true
+    await tick()
+    templateSearchInput?.focus()
+  }
+
+  function searchTemplates(event) {
+    templateSearch = event.currentTarget.value
+    templatePage = 0
   }
 
   async function optimizePhoto(file) {
@@ -201,35 +236,97 @@
             <i aria-hidden="true">+</i>
           </summary>
           <div class="editor-group__body">
-            <div class="field-row field-row--two">
-              <label>
-                <span>Occasion</span>
-                <select value={draft.occasionId} onchange={(event) => onOccasionChange(event.currentTarget.value)}>
-                  {#each occasions as item}<option value={item.id}>{item.label}</option>{/each}
-                </select>
-              </label>
-              <label>
-                <span>Template</span>
-                <select value={draft.templateId} onchange={(event) => chooseTemplate(event.currentTarget.value)}>
-                  {#each templates as item}<option value={item.id}>{item.name}</option>{/each}
-                </select>
-              </label>
-            </div>
+            <label class="field">
+              <span>Occasion</span>
+              <select class="occasion-select" value={draft.occasionId} onchange={(event) => onOccasionChange(event.currentTarget.value)}>
+                {#if occasion.hiddenFromPicker}
+                  <option value={occasion.id} hidden disabled>{occasion.label}</option>
+                {/if}
+                {#each selectableOccasions as item}<option value={item.id}>{item.label}</option>{/each}
+              </select>
+            </label>
 
-            <div class="theme-choices" aria-label="Choose a visual style">
-              {#each templates as item}
-                <button
-                  class:active={draft.templateId === item.id}
-                  type="button"
-                  onclick={() => chooseTemplate(item.id)}
-                  aria-label={`Use ${item.name}`}
-                  aria-pressed={draft.templateId === item.id}
-                  title={item.name}
-                >
-                  {#each item.palette as colour}<i style={`background:${colour}`}></i>{/each}
-                </button>
-              {/each}
-            </div>
+            <fieldset class="template-picker">
+              <legend>Template</legend>
+              <button
+                class="template-picker__current"
+                type="button"
+                onclick={openTemplatePicker}
+                aria-haspopup="true"
+                aria-expanded={templatePickerOpen}
+              >
+                <span class="template-picker__current-preview" aria-hidden="true">
+                  <ExactTemplateFrame draft={{ ...draft }} showChrome={false} thumbnail={true} title={`${template.name} template preview`} />
+                </span>
+                <span class="template-picker__current-meta">
+                  <small>Selected template</small>
+                  <strong>{template.name}</strong>
+                  <span>{template.personality}</span>
+                </span>
+                <span class="template-picker__change">Change <i aria-hidden="true">⌄</i></span>
+              </button>
+
+              {#if templatePickerOpen}
+                <div class="template-picker__panel">
+                  <div class="template-picker__toolbar">
+                    <label>
+                      <span class="sr-only">Search templates</span>
+                      <input
+                        bind:this={templateSearchInput}
+                        type="search"
+                        value={templateSearch}
+                        oninput={searchTemplates}
+                        placeholder="Search templates"
+                      />
+                    </label>
+                    <button type="button" onclick={() => (templatePickerOpen = false)} aria-label="Close template picker">×</button>
+                  </div>
+
+                  <div class="template-picker__results">
+                    <span>{filteredTemplates.length} {filteredTemplates.length === 1 ? 'template' : 'templates'}</span>
+                    {#if templatePageCount > 1}<span>Page {templatePage + 1} of {templatePageCount}</span>{/if}
+                  </div>
+
+                  {#if visibleTemplates.length > 0}
+                    <div class="template-picker__list" role="radiogroup" aria-label="Choose a template">
+                      {#each visibleTemplates as item (item.id)}
+                        <button
+                          class="template-option"
+                          class:active={draft.templateId === item.id}
+                          type="button"
+                          onclick={() => chooseTemplate(item.id)}
+                          role="radio"
+                          aria-checked={draft.templateId === item.id}
+                        >
+                          <span class="template-option__preview" aria-hidden="true">
+                            <ExactTemplateFrame
+                              draft={{ ...draft, templateId: item.id }}
+                              showChrome={false}
+                              thumbnail={true}
+                              title={`${item.name} template preview`}
+                            />
+                          </span>
+                          <span class="template-option__meta">
+                            <strong>{item.name}</strong>
+                            <small>{item.personality}</small>
+                          </span>
+                          <span class="template-option__check" aria-hidden="true">✓</span>
+                        </button>
+                      {/each}
+                    </div>
+                  {:else}
+                    <p class="template-picker__empty">No templates match “{templateSearch}”.</p>
+                  {/if}
+
+                  {#if templatePageCount > 1}
+                    <div class="template-picker__pagination">
+                      <button type="button" disabled={templatePage === 0} onclick={() => (templatePage -= 1)}>← Previous</button>
+                      <button type="button" disabled={templatePage >= templatePageCount - 1} onclick={() => (templatePage += 1)}>Next →</button>
+                    </div>
+                  {/if}
+                </div>
+              {/if}
+            </fieldset>
 
             <label class="field">
               <span>{occasion.titleLabel}</span>
@@ -290,19 +387,25 @@
           </div>
         </details>
 
-        {#if draft.sections.story}
-          <details class="editor-group">
-            <summary>
+          <details class:hidden-section={!draft.sections.story} class="editor-group" data-editor-section="story" aria-disabled={!draft.sections.story}>
+            <summary onclick={(event) => preventHiddenSectionToggle(event, 'story')}>
               <span class="summary-icon" aria-hidden="true">03</span>
-              <span><strong>{occasion.sectionLabels.story}</strong><small>A short personal introduction</small></span>
-              <i aria-hidden="true">+</i>
+              <span><strong>{occasion.sectionLabels.story}</strong><small>{draft.sections.story ? 'A short personal introduction' : 'Hidden from your invitation'}</small></span>
+              {#if draft.sections.story}
+                <i aria-hidden="true">+</i>
+              {:else}
+                <button class="show-section" type="button" data-show-section="story" onclick={(event) => showSection(event, 'story')} aria-label={`Show ${occasion.sectionLabels.story} section`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  <span>Show section</span>
+                </button>
+              {/if}
             </summary>
-            <div class="editor-group__body">
+            <div class="editor-group__body" inert={!draft.sections.story}>
               <div class="section-action-row">
                 <span>Visible on your invitation</span>
-                <button class="remove-section" type="button" onclick={() => removeSection('story')}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" /></svg>
-                  Remove section
+                <button class="hide-section" type="button" onclick={() => hideSection('story')}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 4.2A10.5 10.5 0 0 1 12 4c6 0 9.5 8 9.5 8a17 17 0 0 1-2.1 3.2M6.2 6.2C3.8 8.1 2.5 12 2.5 12S6 20 12 20a9.8 9.8 0 0 0 4.1-.9" /></svg>
+                  Hide section
                 </button>
               </div>
               <label class="field"><span>Heading</span><input bind:value={draft.storyTitle} maxlength="90" /></label>
@@ -319,19 +422,24 @@
               {/if}
             </div>
           </details>
-        {/if}
 
-        {#if draft.sections.schedule}
-          <details class="editor-group">
-            <summary>
+          <details class:hidden-section={!draft.sections.schedule} class="editor-group" data-editor-section="schedule" aria-disabled={!draft.sections.schedule}>
+            <summary onclick={(event) => preventHiddenSectionToggle(event, 'schedule')}>
               <span class="summary-icon" aria-hidden="true">04</span>
-              <span><strong>{occasion.sectionLabels.schedule}</strong><small>The flow of your celebration</small></span>
-              <i aria-hidden="true">+</i>
+              <span><strong>{occasion.sectionLabels.schedule}</strong><small>{draft.sections.schedule ? 'The flow of your celebration' : 'Hidden from your invitation'}</small></span>
+              {#if draft.sections.schedule}
+                <i aria-hidden="true">+</i>
+              {:else}
+                <button class="show-section" type="button" data-show-section="schedule" onclick={(event) => showSection(event, 'schedule')} aria-label={`Show ${occasion.sectionLabels.schedule} section`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  <span>Show section</span>
+                </button>
+              {/if}
             </summary>
-            <div class="editor-group__body">
+            <div class="editor-group__body" inert={!draft.sections.schedule}>
               <div class="section-action-row">
                 <span>{draft.scheduleItems.length} moments</span>
-                <button class="remove-section" type="button" onclick={() => removeSection('schedule')}>Remove section</button>
+                <button class="hide-section" type="button" onclick={() => hideSection('schedule')}>Hide section</button>
               </div>
               <label class="field"><span>Heading</span><input bind:value={draft.scheduleTitle} maxlength="100" /></label>
               <div class="repeat-list">
@@ -352,33 +460,43 @@
               {/if}
             </div>
           </details>
-        {/if}
 
-        {#if draft.sections.rsvp}
-          <details class="editor-group">
-            <summary>
+          <details class:hidden-section={!draft.sections.rsvp} class="editor-group" data-editor-section="rsvp" aria-disabled={!draft.sections.rsvp}>
+            <summary onclick={(event) => preventHiddenSectionToggle(event, 'rsvp')}>
               <span class="summary-icon" aria-hidden="true">05</span>
-              <span><strong>{occasion.sectionLabels.rsvp}</strong><small>Help guests reply</small></span>
-              <i aria-hidden="true">+</i>
+              <span><strong>{occasion.sectionLabels.rsvp}</strong><small>{draft.sections.rsvp ? 'Help guests reply' : 'Hidden from your invitation'}</small></span>
+              {#if draft.sections.rsvp}
+                <i aria-hidden="true">+</i>
+              {:else}
+                <button class="show-section" type="button" data-show-section="rsvp" onclick={(event) => showSection(event, 'rsvp')} aria-label={`Show ${occasion.sectionLabels.rsvp} section`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  <span>Show section</span>
+                </button>
+              {/if}
             </summary>
-            <div class="editor-group__body">
-              <div class="section-action-row"><span>Response form included</span><button class="remove-section" type="button" onclick={() => removeSection('rsvp')}>Remove section</button></div>
+            <div class="editor-group__body" inert={!draft.sections.rsvp}>
+              <div class="section-action-row"><span>Response form included</span><button class="hide-section" type="button" onclick={() => hideSection('rsvp')}>Hide section</button></div>
               <label class="field"><span>Heading</span><input bind:value={draft.rsvpTitle} maxlength="80" /></label>
               <label class="field"><span>Deadline or note</span><textarea bind:value={draft.rsvpBody} rows="3" maxlength="180"></textarea></label>
               <p class="editor-note"><span>i</span> Guest response collection will be connected when publishing is available.</p>
             </div>
           </details>
-        {/if}
 
-        {#if draft.sections.faq}
-          <details class="editor-group">
-            <summary>
+          <details class:hidden-section={!draft.sections.faq} class="editor-group" data-editor-section="faq" aria-disabled={!draft.sections.faq}>
+            <summary onclick={(event) => preventHiddenSectionToggle(event, 'faq')}>
               <span class="summary-icon" aria-hidden="true">06</span>
-              <span><strong>{occasion.sectionLabels.faq}</strong><small>Answer common guest questions</small></span>
-              <i aria-hidden="true">+</i>
+              <span><strong>{occasion.sectionLabels.faq}</strong><small>{draft.sections.faq ? 'Answer common guest questions' : 'Hidden from your invitation'}</small></span>
+              {#if draft.sections.faq}
+                <i aria-hidden="true">+</i>
+              {:else}
+                <button class="show-section" type="button" data-show-section="faq" onclick={(event) => showSection(event, 'faq')} aria-label={`Show ${occasion.sectionLabels.faq} section`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  <span>Show section</span>
+                </button>
+              {/if}
             </summary>
-            <div class="editor-group__body">
-              <div class="section-action-row"><span>{draft.faqItems.length} questions</span><button class="remove-section" type="button" onclick={() => removeSection('faq')}>Remove section</button></div>
+            <div class="editor-group__body" inert={!draft.sections.faq}>
+              <div class="section-action-row"><span>{draft.faqItems.length} questions</span><button class="hide-section" type="button" onclick={() => hideSection('faq')}>Hide section</button></div>
               <label class="field"><span>Heading</span><input bind:value={draft.faqTitle} maxlength="80" /></label>
               <div class="repeat-list">
                 {#each draft.faqItems as item, index}
@@ -393,23 +511,27 @@
               {#if draft.faqItems.length < 5}<button class="add-row-button" type="button" onclick={addFaqItem}><span>+</span> Add a question</button>{/if}
             </div>
           </details>
-        {/if}
 
-        {#if draft.sections.gallery}
-          <details class="editor-group">
-            <summary>
+          <details class:hidden-section={!draft.sections.gallery} class="editor-group" data-editor-section="gallery" aria-disabled={!draft.sections.gallery}>
+            <summary onclick={(event) => preventHiddenSectionToggle(event, 'gallery')}>
               <span class="summary-icon" aria-hidden="true">07</span>
-              <span><strong>{occasion.sectionLabels.gallery}</strong><small>A visual moment on the page</small></span>
-              <i aria-hidden="true">+</i>
+              <span><strong>{occasion.sectionLabels.gallery}</strong><small>{draft.sections.gallery ? 'A visual moment on the page' : 'Hidden from your invitation'}</small></span>
+              {#if draft.sections.gallery}
+                <i aria-hidden="true">+</i>
+              {:else}
+                <button class="show-section" type="button" data-show-section="gallery" onclick={(event) => showSection(event, 'gallery')} aria-label={`Show ${occasion.sectionLabels.gallery} section`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                  <span>Show section</span>
+                </button>
+              {/if}
             </summary>
-            <div class="editor-group__body">
-              <div class="section-action-row"><span>Sample images for now</span><button class="remove-section" type="button" onclick={() => removeSection('gallery')}>Remove section</button></div>
+            <div class="editor-group__body" inert={!draft.sections.gallery}>
+              <div class="section-action-row"><span>Sample images for now</span><button class="hide-section" type="button" onclick={() => hideSection('gallery')}>Hide section</button></div>
               <label class="field"><span>Heading</span><input bind:value={draft.galleryTitle} maxlength="80" /></label>
               <label class="field"><span>Short introduction</span><textarea bind:value={draft.galleryBody} rows="3" maxlength="200"></textarea></label>
               <p class="editor-note"><span>i</span> Personal photo uploads will be part of the publishing step.</p>
             </div>
           </details>
-        {/if}
 
         <details class="editor-group">
           <summary>
@@ -422,22 +544,6 @@
           </div>
         </details>
       </div>
-
-      {#if hiddenSections.length > 0}
-        <section class="hidden-sections" aria-labelledby="hidden-sections-title">
-          <div>
-            <span>{hiddenSections.length}</span>
-            <p><strong id="hidden-sections-title">Hidden sections</strong><small>Restore one whenever you like.</small></p>
-          </div>
-          <div class="hidden-section-list">
-            {#each hiddenSections as sectionId}
-              <button type="button" data-restore-section={sectionId} onclick={() => restoreSection(sectionId)}>
-                <span>+</span> {occasion.sectionLabels[sectionId]}
-              </button>
-            {/each}
-          </div>
-        </section>
-      {/if}
 
       <div class="editor-panel__end">
         <span>That is everything.</span>
@@ -466,3 +572,21 @@
     <button type="button" onclick={onAddToCart}>{primaryLabel}</button>
   </div>
 </div>
+
+<style>
+  .field .occasion-select {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%234d4a46' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+  }
+
+  @media (forced-colors: active) {
+    .field .occasion-select {
+      appearance: auto;
+      background-image: none;
+    }
+  }
+</style>

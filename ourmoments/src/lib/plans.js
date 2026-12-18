@@ -20,7 +20,7 @@ export const plans = [
   {
     id: 'website',
     name: 'Essential',
-    price: 85,
+    price: 80,
     description: 'A polished event website with the core tools your guests need.',
     featureGroups: [
       { id: 'website', title: 'Event website', features: essentialWebsiteHighlights },

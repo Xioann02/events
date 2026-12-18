@@ -1,0 +1,137 @@
+:root {
+  --base: #261A16;
+  --shade: #50372D;
+  --mid: #98765C;
+  --detail: #D7C2AC;
+  --paper: #F8F3EA;
+  --heading: Baskerville, 'Times New Roman', serif;
+  --nav-color: var(--base);
+  --hero-bg: var(--paper);
+  --hero-color: var(--base);
+  --hero-accent: var(--shade);
+  --hero-name-2: var(--shade);
+  --name-style: italic;
+}
+
+.site-nav {
+  border-color: var(--detail);
+  background: var(--paper);
+}
+
+.luxury-brand > span i,
+.luxury-brand > small {
+  color: var(--shade);
+}
+
+.nav-rsvp {
+  color: var(--paper);
+  border-color: var(--shade);
+  background: var(--shade);
+}
+
+.hero-grid {
+  padding-block: clamp(32px, 5vw, 65px) clamp(36px, 5vw, 69px);
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1fr);
+  grid-template-areas: 'photo invitation';
+}
+
+.hero-copy {
+  grid-area: invitation;
+  padding: clamp(32px, 7vw, 100px) clamp(25px, 5vw, 75px);
+  border: 1px solid var(--detail);
+  border-left: 0;
+  align-items: start;
+  text-align: left;
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: 25px;
+  letter-spacing: .22em;
+}
+
+#couple-names {
+  font-size: clamp(4.05rem, 7.1vw, 7.2rem);
+  line-height: .96;
+}
+
+#couple-names i {
+  margin-inline: .12em;
+  font-size: .64em;
+}
+
+.hero-date {
+  margin-top: 37px;
+  padding-top: 15px;
+  border-top: 1px solid var(--mid);
+  color: var(--shade);
+}
+
+.hero-visual {
+  position: relative;
+  grid-area: photo;
+  min-height: clamp(455px, 42vw, 620px);
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.hero-photo img {
+  filter: saturate(.83);
+}
+
+.countdown-block {
+  background: var(--detail);
+}
+
+.parents-block {
+  background: transparent;
+}
+
+.timeline-section {
+  background: var(--shade);
+}
+
+.rsvp-section,
+.gallery-section {
+  background: var(--paper);
+}
+
+.gallery-section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 840px) {
+  .hero-grid {
+    width: min(590px, calc(100% - 48px));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'invitation' 'photo';
+  }
+
+  .hero-copy {
+    border: 1px solid var(--detail);
+    border-bottom: 0;
+  }
+
+  .hero-visual {
+    min-height: 0;
+    aspect-ratio: 5 / 6;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-grid {
+    width: calc(100% - 40px);
+    padding-block: 25px 34px;
+  }
+
+  #couple-names {
+    font-size: clamp(3.35rem, 11vw, 4.65rem);
+  }
+
+  .hero-date {
+    margin-top: 23px;
+  }
+}

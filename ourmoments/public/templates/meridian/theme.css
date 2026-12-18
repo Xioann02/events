@@ -1,0 +1,147 @@
+:root {
+  --base: #0B1426;
+  --shade: #25354D;
+  --mid: #8995A7;
+  --detail: #C5C6C8;
+  --paper: #F4F2ED;
+  --heading: 'Helvetica Neue', Arial, sans-serif;
+  --serif: Georgia, 'Times New Roman', serif;
+  --name-style: normal;
+  --gallery-bg: var(--paper);
+}
+
+.hero-grid {
+  padding-block: clamp(26px, 4vw, 51px) clamp(32px, 5vw, 58px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'cover';
+  align-items: stretch;
+}
+
+.hero-copy {
+  z-index: 1;
+  grid-area: cover;
+  align-self: end;
+  justify-self: end;
+  align-items: end;
+  width: 52%;
+  padding: 22px clamp(35px, 5.2vw, 75px) clamp(35px, 5.5vw, 82px) 0;
+  text-align: right;
+  pointer-events: none;
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: 23px;
+  color: var(--paper);
+  letter-spacing: .21em;
+}
+
+#couple-names {
+  width: 100%;
+  font-size: clamp(4rem, 7.7vw, 7.7rem);
+  font-weight: 300;
+  text-wrap: initial;
+}
+
+#couple-names i {
+  margin-inline: .13em;
+  font-family: var(--serif);
+  font-size: .57em;
+}
+
+.hero-date {
+  justify-content: end;
+  margin-top: 27px;
+  padding-top: 15px;
+  border-top: 1px solid var(--mid);
+  color: var(--paper);
+}
+
+.hero-visual {
+  position: relative;
+  grid-area: cover;
+  border: 1px solid var(--mid);
+}
+
+.hero-photo img {
+  height: auto;
+  min-height: 500px;
+  aspect-ratio: 1.93 / 1;
+  object-position: 45% 45%;
+  filter: saturate(.78);
+}
+
+.hero-visual::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 26%, #0B142620 42%, #0B1426BC 67%, #0B1426F2 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.display {
+  font-weight: 400;
+}
+
+.countdown-unit strong {
+  font-weight: 300;
+}
+
+.timeline-marker {
+  border-radius: 0;
+}
+
+.gallery-section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 840px) {
+  .hero-grid {
+    grid-template-areas: 'photo' 'invitation';
+  }
+
+  .hero-copy {
+    grid-area: invitation;
+    align-items: start;
+    width: 100%;
+    padding: 30px 0 0;
+    text-align: left;
+    pointer-events: auto;
+  }
+
+  .hero-visual {
+    grid-area: photo;
+  }
+
+  .hero-visual::after {
+    display: none;
+  }
+
+  .hero-photo img {
+    min-height: 0;
+    aspect-ratio: 1.5 / 1;
+    object-position: 25% 45%;
+  }
+
+  .hero-date {
+    justify-content: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-copy .eyebrow {
+    margin-bottom: 16px;
+  }
+
+  #couple-names {
+    font-size: clamp(3.15rem, 11vw, 4.3rem);
+  }
+
+  .hero-photo img {
+    aspect-ratio: 1.22 / 1;
+  }
+
+  .hero-date {
+    margin-top: 21px;
+    padding-top: 12px;
+  }
+}

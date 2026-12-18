@@ -1,0 +1,153 @@
+:root {
+  --base: #281a21;
+  --shade: #57353a;
+  --mid: #ae795a;
+  --detail: #e5ad6a;
+  --paper: #fbf1e7;
+  --heading: 'Helvetica Neue', Arial, sans-serif;
+  --serif: var(--heading);
+  --button-bg: var(--detail);
+  --button-color: var(--base);
+  --rsvp-bg: var(--base);
+  --gallery-bg: var(--paper);
+}
+
+.nav-rsvp {
+  border-color: var(--detail);
+  border-radius: 999px;
+  color: var(--base);
+  background: var(--detail);
+}
+
+.hero-grid {
+  padding-block: clamp(45px, 6vw, 82px) 25px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 29px;
+}
+
+.hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 17px clamp(25px, 5vw, 68px);
+}
+
+.hero-copy .eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  letter-spacing: .22em;
+}
+
+#couple-names {
+  font-size: clamp(3.8rem, 8.6vw, 8.3rem);
+  font-weight: 700;
+  letter-spacing: -.08em;
+  text-wrap: initial;
+}
+
+#couple-names i {
+  margin-inline: .19em;
+  font-family: Baskerville, 'Times New Roman', serif;
+  font-size: .61em;
+  font-weight: 400;
+}
+
+.hero-date {
+  margin: 0 0 6px;
+  padding-left: 15px;
+  border-left: 2px solid var(--detail);
+  flex-direction: column;
+  gap: 4px;
+  color: var(--paper);
+}
+
+.hero-date span + span {
+  padding: 0;
+  border: 0;
+}
+
+.hero-photo img {
+  height: auto;
+  aspect-ratio: 2.6 / 1;
+  filter: saturate(.9);
+}
+
+.hero-photo figcaption {
+  right: 0;
+  bottom: 0;
+  display: block;
+  padding: 8px 14px;
+  color: var(--base);
+  background: var(--detail);
+}
+
+.hero-photo figcaption span:first-child {
+  display: none;
+}
+
+.countdown-block {
+  background: var(--detail);
+}
+
+.countdown-block .eyebrow {
+  color: var(--base);
+}
+
+.display {
+  font-weight: 650;
+  letter-spacing: -.07em;
+}
+
+.parents-block {
+  background: transparent;
+}
+
+.timeline-section {
+  background: var(--shade);
+}
+
+.timeline-marker {
+  color: var(--paper);
+}
+
+.rsvp-section .rsvp-intro,
+.rsvp-section .rsvp-deadline {
+  color: var(--paper);
+}
+
+.rsvp-section .rsvp-intro .eyebrow {
+  color: var(--detail);
+}
+
+.rsvp-form button {
+  border-radius: 999px;
+}
+
+.gallery-section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 840px) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-photo img {
+    aspect-ratio: 1.8 / 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-grid {
+    padding-block: 35px 20px;
+    gap: 23px;
+  }
+
+  #couple-names {
+    font-size: clamp(3.2rem, 11vw, 4.5rem);
+  }
+
+  .hero-photo img {
+    aspect-ratio: 1.35 / 1;
+  }
+}

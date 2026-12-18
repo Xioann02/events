@@ -1,0 +1,190 @@
+:root {
+  --surface: #f8f8f3;
+  --soft: #e8e9df;
+  --ink: #20211e;
+  --muted: #54574b;
+  --accent: #444c30;
+  --accent2: #cce875;
+  --line: #20211e45;
+  --heading: 'Helvetica Neue', Arial, sans-serif;
+  --serif: var(--heading);
+  --hero-bg: var(--surface);
+  --section-bg: var(--surface);
+  --section-color: var(--ink);
+  --section-muted: var(--muted);
+  --section-line: var(--line);
+  --button-bg: var(--accent2);
+  --button-color: var(--ink);
+}
+
+.site-nav {
+  position: relative;
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+}
+
+.luxury-brand > span {
+  font-weight: 700;
+}
+
+.luxury-brand > span i {
+  font-style: normal;
+}
+
+.nav-rsvp {
+  background: var(--accent2);
+}
+
+.hero,
+.hero-grid,
+.hero-copy {
+  min-height: 0;
+}
+
+.hero-grid {
+  width: min(1160px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: clamp(42px, 7vw, 94px) 36px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px;
+}
+
+.hero-copy {
+  display: grid;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 36px;
+  align-items: end;
+}
+
+.hero-copy .eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+#couple-names {
+  display: block;
+  min-width: 0;
+  font-size: clamp(3.2rem, 8.6vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -.077em;
+  line-height: .95;
+  overflow-wrap: anywhere;
+}
+
+#couple-names span:last-child {
+  margin: 0;
+  color: inherit;
+}
+
+#couple-names i {
+  display: inline;
+  margin-inline: .12em;
+  color: var(--muted);
+  font-size: .64em;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.hero-date {
+  margin: 0 0 6px;
+  padding-left: 16px;
+  border-left: 4px solid var(--accent2);
+  flex-direction: column;
+  gap: 4px;
+  letter-spacing: .08em;
+}
+
+.hero-date span + span {
+  padding: 0;
+  border: 0;
+}
+
+.hero-visual {
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+
+.hero-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.35 / 1;
+}
+
+.hero-photo__number,
+.hero-photo figcaption span:first-child,
+.invitation-copy::before,
+.slide-dots {
+  display: none;
+}
+
+.hero-photo figcaption {
+  right: 0;
+  bottom: 0;
+  padding-inline: 16px;
+  background: var(--accent2);
+}
+
+.countdown-block {
+  padding-block: 36px;
+}
+
+.countdown-unit strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.display {
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  font-weight: 700;
+  line-height: .98;
+  overflow-wrap: anywhere;
+}
+
+.large-copy,
+.section-header--split > p,
+.rsvp-deadline,
+.gallery-heading > p:last-child {
+  color: var(--muted);
+  font-size: 1.13rem;
+  line-height: 1.6;
+}
+
+.timeline-section {
+  border-block: 1px solid var(--line);
+}
+
+.timeline-marker {
+  border-radius: 0;
+}
+
+.timeline-content h3,
+.accordion-list summary {
+  font-weight: 600;
+}
+
+.rsvp-form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 840px) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-date {
+    margin-bottom: 0;
+  }
+
+  .hero-photo {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-grid {
+    width: calc(100% - 32px);
+  }
+}

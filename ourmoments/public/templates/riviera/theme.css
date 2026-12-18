@@ -1,0 +1,131 @@
+:root {
+  --base: #102c3b;
+  --shade: #214a5b;
+  --mid: #879ea8;
+  --detail: #d6ba88;
+  --paper: #f8f6ef;
+  --heading: Baskerville, 'Times New Roman', serif;
+  --hero-bg: var(--paper);
+  --hero-color: var(--base);
+  --hero-accent: var(--shade);
+  --hero-name-2: var(--base);
+  --rsvp-bg: var(--paper);
+  --gallery-bg: var(--paper);
+}
+
+.nav-rsvp {
+  border-color: var(--detail);
+  color: var(--base);
+  background: var(--detail);
+}
+
+.hero-grid {
+  padding-block: clamp(36px, 5vw, 69px) 25px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'eyebrow'
+    'title'
+    'photo'
+    'date';
+  align-items: start;
+}
+
+.hero-copy {
+  display: contents;
+}
+
+.hero-copy .eyebrow {
+  grid-area: eyebrow;
+  margin: 0 0 14px;
+  letter-spacing: .22em;
+}
+
+#couple-names {
+  grid-area: title;
+  max-width: 1000px;
+  margin: 0 0 28px;
+  font-size: clamp(4.4rem, 8.6vw, 8.6rem);
+  line-height: .96;
+  text-wrap: initial;
+}
+
+#couple-names i {
+  margin-inline: .14em;
+  font-size: .64em;
+}
+
+.hero-visual {
+  grid-area: photo;
+  border: 1px solid var(--mid);
+}
+
+.hero-photo img {
+  height: auto;
+  aspect-ratio: 2.45 / 1;
+  filter: saturate(.91);
+  object-position: center 53%;
+}
+
+.hero-date {
+  grid-area: date;
+  justify-content: space-between;
+  margin: 0;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--detail);
+  color: var(--shade);
+  letter-spacing: .14em;
+}
+
+.hero-date span + span {
+  padding: 0;
+  border: 0;
+}
+
+.countdown-block {
+  border-top: 0;
+}
+
+.parents-block {
+  background: transparent;
+}
+
+.timeline-section {
+  background: var(--shade);
+}
+
+.rsvp-section,
+.gallery-section {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 840px) {
+  .hero-photo img {
+    aspect-ratio: 1.65 / 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-grid {
+    padding-block: 34px 15px;
+  }
+
+  .hero-copy .eyebrow {
+    margin-bottom: 10px;
+    letter-spacing: .14em;
+  }
+
+  #couple-names {
+    margin-bottom: 19px;
+    font-size: clamp(3.35rem, 12vw, 4.5rem);
+  }
+
+  .hero-photo img {
+    aspect-ratio: 1.24 / 1;
+  }
+
+  .hero-date {
+    padding-block: 12px;
+    flex-direction: row;
+    letter-spacing: .06em;
+  }
+}

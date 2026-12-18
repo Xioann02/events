@@ -159,13 +159,14 @@
 
       <div class="template-grid" bind:this={templateTrack} role="region" aria-label="Invitation templates">
         {#each templates as template, index}
+          {@const previewOccasion = template.featuredOccasionId ? getOccasion(template.featuredOccasionId) : selectedOccasion}
           <article class="template-card">
             <div class="template-card__preview">
               <ExactTemplateFrame
                 draft={{
-                  occasionId: selectedOccasion.id,
+                  occasionId: previewOccasion.id,
                   templateId: template.id,
-                  ...structuredClone(selectedOccasion.defaults),
+                  ...structuredClone(previewOccasion.defaults),
                   sections: { story: true, schedule: true, rsvp: true, faq: true, gallery: true },
                 }}
                 showChrome={false}
@@ -183,7 +184,7 @@
 
             <div class="template-card__body">
               <div class="template-meta">
-                <span>0{index + 1}</span>
+                <span>{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{template.name}</h3>
                   <p>{template.personality}</p>

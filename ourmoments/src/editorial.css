@@ -1405,25 +1405,11 @@ body {
   box-shadow: 0 0 0 1px var(--ink);
 }
 
-.theme-choices button {
-  border-color: var(--line-strong);
-  border-radius: calc(var(--radius-sm) - 2px);
-}
-
-.theme-choices button.active {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 1px var(--ink);
-}
-
-.theme-choices i {
-  border-radius: 4px;
-}
-
 .section-action-row {
   border-bottom-style: solid;
 }
 
-.remove-section {
+.hide-section {
   color: var(--terracotta-deep);
   font-size: max(13px, max(9.5px, 0.53rem));
 }

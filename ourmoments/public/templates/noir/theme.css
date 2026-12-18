@@ -1,0 +1,240 @@
+:root {
+  --surface: #f7f4ed;
+  --soft: #e5ded2;
+  --ink: #151514;
+  --muted: #565047;
+  --accent: #6b5230;
+  --accent2: #c5ad86;
+  --line: #211b1435;
+  --heading: 'Baskerville', 'Times New Roman', serif;
+  --nav-color: var(--surface);
+  --hero-bg: var(--ink);
+  --hero-color: var(--surface);
+  --hero-accent: #ead9bc;
+  --hero-name-2: var(--surface);
+  --section-bg: var(--ink);
+  --section-muted: #e1d7c6;
+  --section-line: #f7f4ed36;
+  --button-bg: var(--ink);
+}
+
+.site-nav {
+  min-height: 84px;
+  padding-inline: max(28px, calc((100% - 1160px) / 2));
+  background: #151514;
+}
+
+.luxury-brand > span i {
+  color: var(--accent2);
+}
+
+.luxury-brand > small {
+  color: #e1d7c6;
+}
+
+.nav-rsvp {
+  padding-inline: 23px;
+  border-color: var(--accent2);
+}
+
+.hero-grid {
+  position: relative;
+  isolation: isolate;
+  min-height: max(690px, min(800px, 92svh));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+}
+
+.hero {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hero-visual {
+  position: absolute;
+  z-index: -1;
+  inset: 84px 0 0;
+  display: block;
+  padding: 0;
+  background: var(--ink);
+}
+
+.hero-photo {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+}
+
+.hero-photo img {
+  object-position: 85% 32%;
+  filter: saturate(.72);
+}
+
+.hero-visual::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #151514f5 0%, #151514de 27%, #151514a8 53%, #15151400 82%),
+    linear-gradient(0deg, #151514cc, #15151400 34%);
+  content: '';
+  pointer-events: none;
+}
+
+.hero-photo figcaption,
+.hero-photo__number,
+.invitation-copy::before,
+.slide-dots {
+  display: none;
+}
+
+.hero-copy {
+  width: min(1160px, calc(100% - 56px));
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 144px 0 clamp(80px, 11vw, 146px);
+  pointer-events: none;
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: 27px;
+  letter-spacing: .22em;
+}
+
+#couple-names {
+  display: block;
+  max-width: 55%;
+  font-size: clamp(4.5rem, 8.5vw, 8.8rem);
+  line-height: .87;
+  letter-spacing: -.075em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+#couple-names span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+#couple-names span:last-child {
+  margin: 0;
+}
+
+#couple-names i {
+  display: inline;
+  margin-inline: .12em;
+  font-size: .64em;
+  color: var(--hero-accent);
+}
+
+.hero-date {
+  align-self: start;
+  flex-wrap: wrap;
+  margin-top: 37px;
+  padding-top: 17px;
+  border-top: 1px solid #e1d7c682;
+  gap: 7px 16px;
+  color: var(--surface);
+  letter-spacing: .09em;
+}
+
+.hero-date span + span {
+  padding-left: 16px;
+  border-color: #e1d7c682;
+}
+
+.countdown-block {
+  padding-block: 36px 40px;
+}
+
+.countdown-unit strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.display {
+  font-size: clamp(2.85rem, 6vw, 6rem);
+  line-height: .98;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.invitation-layout:has(.parents-block[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+.large-copy,
+.gallery-heading > p:last-child {
+  color: var(--muted);
+}
+
+.timeline-section .eyebrow {
+  color: var(--section-muted);
+}
+
+.timeline-marker {
+  color: var(--accent2);
+}
+
+.rsvp-form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.slideshow-frame {
+  align-items: stretch;
+}
+
+.slideshow-frame img:nth-child(n) {
+  height: clamp(260px, 29vw, 400px);
+  filter: saturate(.73);
+}
+
+@media (max-width: 840px) {
+  .hero-grid {
+    min-height: max(650px, min(780px, 91svh));
+  }
+
+  .hero-visual::after {
+    background: linear-gradient(0deg, #151514 0%, #151514ee 15%, #151514ac 40%, #15151410 72%);
+  }
+
+  .hero-copy {
+    padding-bottom: 56px;
+  }
+
+  #couple-names {
+    max-width: 100%;
+    font-size: clamp(3.55rem, 10.7vw, 6.25rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .site-nav {
+    min-height: 68px;
+    padding-inline: 20px;
+  }
+
+  .hero-copy {
+    width: calc(100% - 40px);
+    padding-bottom: 39px;
+  }
+
+  .hero-visual {
+    top: 68px;
+  }
+
+  .hero-copy .eyebrow {
+    margin-bottom: 16px;
+  }
+
+  .hero-date {
+    margin-top: 23px;
+    padding-top: 12px;
+  }
+
+  .hero-date span + span {
+    padding: 0;
+    border: 0;
+  }
+}

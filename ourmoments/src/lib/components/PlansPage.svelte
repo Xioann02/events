@@ -81,11 +81,12 @@
   }
 
   .plans-intro > p:last-child {
-    max-width: 430px;
+    max-width: none;
     margin: 20px auto 0;
     color: var(--muted);
     font-size: max(13px, 0.95rem);
     line-height: 1.65;
+    white-space: nowrap;
   }
 
   .plans-grid {
@@ -254,6 +255,10 @@
 
     .plans-intro {
       margin-bottom: 38px;
+    }
+
+    .plans-intro > p:last-child {
+      white-space: normal;
     }
 
     .plans-grid {
