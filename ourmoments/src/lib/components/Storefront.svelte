@@ -5,6 +5,7 @@
   import HeroShowcase from './HeroShowcase.svelte'
   import PlansPage from './PlansPage.svelte'
   import ContactModal from './ContactModal.svelte'
+  import '../../storefront.css'
 
   const websiteFeatures = [
     { title: 'Event information', detail: 'Keep every date, time and venue detail together.' },
@@ -28,22 +29,32 @@
     { title: 'Notes & calendar', detail: 'Capture ideas and keep important dates on schedule.' },
   ]
 
-  let {
-    selectedOccasionId,
-    onCustomize,
-    onPreview,
-    onAccountAccess,
-    onBuyPlan,
-  } = $props()
+  let { selectedOccasionId, onCustomize, onPreview, onAccountAccess, onBuyPlan } = $props()
 
   let selectedOccasion = $derived(getOccasion(selectedOccasionId))
   let templateTrack
   let contactOpen = $state(false)
 
-  function scrollToTemplates() {
-    document.getElementById('templates')?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    })
+  function reveal(node, options = {}) {
+    const delay = options.delay ?? 0
+    node.style.setProperty('--reveal-delay', `${delay}ms`)
+
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      node.classList.add('is-visible')
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        node.classList.add('is-visible')
+        observer.disconnect()
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -7% 0px' },
+    )
+
+    observer.observe(node)
+    return { destroy: () => observer.disconnect() }
   }
 
   function scrollTemplates(direction) {
@@ -53,201 +64,158 @@
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     })
   }
-
 </script>
 
-<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="storefront" id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<header class="site-header">
-  <a class="brand" href="#top" aria-label="ourmoments.io home">
-    <LogoMark />
-    <span>ourmoments<span>.io</span></span>
-  </a>
+  <header class="storefront-header">
+    <div class="storefront-shell storefront-header__inner">
+      <a class="brand storefront-brand" href="#top" aria-label="ourmoments.io home">
+        <LogoMark />
+        <span>ourmoments<span>.io</span></span>
+      </a>
 
-  <nav class="desktop-nav" aria-label="Main navigation">
-    <a href="#templates">Templates</a>
-    <a href="#product-preview">Demo</a>
-    <a href="#plans">Plans</a>
-  </nav>
+      <nav class="storefront-nav" aria-label="Main navigation">
+        <a href="#templates">Templates</a>
+        <a href="#product-preview">Live demo</a>
+        <a href="#plans">Plans</a>
+      </nav>
 
-  <div class="header-actions">
-    <button class="header-cta" type="button" onclick={onAccountAccess}>My account</button>
-  </div>
-</header>
+      <button class="storefront-button storefront-button--outline storefront-account" type="button" onclick={onAccountAccess}>My account</button>
+    </div>
+  </header>
 
-<main id="main-content">
-  <section class="home-hero" id="top" aria-labelledby="home-hero-title">
-    <div class="hero-intro">
-      <div>
-        <p class="overline"><span></span> Digital invitations &amp; event planning</p>
-        <h1 id="home-hero-title">Your event website.<br /><em>Your planning space.</em></h1>
-      </div>
-      <div class="hero-support">
-        <p class="hero-lede">
-          Share one link with your invitation, schedule, and RSVP. Keep replies, guest lists, and seating in your private dashboard.
-        </p>
-        <div class="hero-actions">
-          <button class="button button--dark button--large" type="button" onclick={scrollToTemplates}>
-            Explore templates <span aria-hidden="true">→</span>
-          </button>
+  <main id="main-content" tabindex="-1">
+    <section class="storefront-hero storefront-shell" aria-labelledby="home-hero-title">
+      <div class="storefront-hero__copy">
+        <h1 id="home-hero-title">Invite beautifully.<br /><em>Plan effortlessly.</em></h1>
+        <p class="storefront-hero__description">Create and share your event website, collect RSVPs, then manage guests and seating from one private dashboard.</p>
+        <div class="storefront-hero__actions">
+          <a class="storefront-button storefront-button--ink" href="#templates">Explore templates <span aria-hidden="true">→</span></a>
         </div>
       </div>
-    </div>
+      <HeroShowcase />
+    </section>
 
-    <HeroShowcase />
-  </section>
-
-  <section class="feature-section feature-section--website" id="website-includes" aria-labelledby="website-includes-heading">
-    <div class="section-shell feature-layout">
-      <header class="feature-intro">
-        <p class="overline"><span></span> What your website includes</p>
-        <h2 id="website-includes-heading">Your event website,<br /><em>all in one place.</em></h2>
-        <p>
-          A beautiful, shareable website with your invitation, schedule, RSVPs, and event details together in one link.
-        </p>
-      </header>
-
-      <ol class="feature-index">
-        {#each websiteFeatures as feature, index}
-          <li>
-            <span aria-hidden="true">0{index + 1}</span>
-            <div><h3>{feature.title}</h3><p>{feature.detail}</p></div>
-          </li>
-        {/each}
-      </ol>
-    </div>
-  </section>
-
-  <section class="feature-section feature-section--dashboard" id="dashboard-includes" aria-labelledby="dashboard-includes-heading">
-    <div class="section-shell feature-layout feature-layout--dashboard">
-      <header class="feature-intro">
-        <p class="overline"><span></span> What your dashboard includes</p>
-        <h2 id="dashboard-includes-heading">Your event planning platform,<br /><em>beautifully organised.</em></h2>
-        <p>Manage RSVPs, guest lists, seating, gifts, and shared photos in one private planning space.</p>
-      </header>
-
-      <ol class="feature-index feature-index--compact">
-        {#each dashboardFeatures as feature, index}
-          <li>
-            <span aria-hidden="true">0{index + 1}</span>
-            <div><h3>{feature.title}</h3><p>{feature.detail}</p></div>
-          </li>
-        {/each}
-      </ol>
-    </div>
-  </section>
-
-  <section class="template-section" id="templates" aria-labelledby="template-heading">
-    <div class="section-shell">
-      <div class="section-intro template-intro">
-        <div>
-          <p class="overline overline--light"><span></span> The collection</p>
-          <h2 id="template-heading">Find a look that<br /><em>feels like you.</em></h2>
+    <section class="storefront-product" aria-label="Website and dashboard features">
+      <div class="storefront-shell storefront-product__layout">
+        <div class="storefront-product__panel storefront-reveal" id="website-includes" use:reveal>
+          <p class="storefront-kicker">For your guests</p>
+          <h2 class="storefront-heading">A beautiful guest experience</h2>
+          <dl>
+            {#each websiteFeatures as feature}
+              <div><dt>{feature.title}</dt><dd>{feature.detail}</dd></div>
+            {/each}
+          </dl>
         </div>
-        <div class="template-carousel-controls" aria-label="Template carousel controls">
-          <button type="button" onclick={() => scrollTemplates(-1)} aria-label="Show previous templates">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-          </button>
-          <button type="button" onclick={() => scrollTemplates(1)} aria-label="Show more templates">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </button>
+
+        <div class="storefront-product__panel storefront-reveal" id="dashboard-includes" use:reveal={{ delay: 100 }}>
+          <p class="storefront-kicker">For you</p>
+          <h2 class="storefront-heading">Everything, beautifully organised</h2>
+          <dl>
+            {#each dashboardFeatures as feature}
+              <div><dt>{feature.title}</dt><dd>{feature.detail}</dd></div>
+            {/each}
+          </dl>
         </div>
       </div>
+    </section>
 
-      <div class="template-grid" bind:this={templateTrack} role="region" aria-label="Invitation templates">
-        {#each templates as template, index}
-          {@const previewOccasion = template.featuredOccasionId ? getOccasion(template.featuredOccasionId) : selectedOccasion}
-          <article class="template-card">
-            <div class="template-card__preview">
-              <ExactTemplateFrame
-                draft={{
-                  occasionId: previewOccasion.id,
-                  templateId: template.id,
-                  ...structuredClone(previewOccasion.defaults),
-                  sections: { story: true, schedule: true, rsvp: true, faq: true, gallery: true },
-                }}
-                showChrome={false}
-                thumbnail={true}
-                title={`${template.name} exact template thumbnail`}
-              />
-              <button class="preview-pill" type="button" onclick={() => onPreview(template.id)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
-                  <circle cx="12" cy="12" r="2.5" />
-                </svg>
-                Preview
-              </button>
-            </div>
+    <section class="template-section" id="templates" aria-labelledby="template-heading">
+      <div class="section-shell">
+        <div class="section-intro template-intro storefront-reveal" use:reveal>
+          <div>
+            <p class="overline overline--light"><span></span> The collection</p>
+            <h2 id="template-heading">Find a look that<br /><em>feels like you.</em></h2>
+          </div>
+          <div class="template-carousel-controls" role="group" aria-label="Template carousel controls">
+            <button type="button" onclick={() => scrollTemplates(-1)} aria-label="Show previous templates">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button type="button" onclick={() => scrollTemplates(1)} aria-label="Show more templates">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+        </div>
 
-            <div class="template-card__body">
-              <div class="template-meta">
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>{template.name}</h3>
-                  <p>{template.featuredOccasionId ? previewOccasion.label : template.personality}</p>
-                </div>
-              </div>
-              <p class="template-description">{template.description}</p>
-              <div class="template-actions">
-                <button class="button button--cream" type="button" onclick={() => onCustomize(template.id)}>
-                  Use this design <span aria-hidden="true">→</span>
+        <div class="template-grid storefront-reveal" bind:this={templateTrack} role="region" aria-label="Invitation templates" use:reveal={{ delay: 80 }}>
+          {#each templates as template, index (template.id)}
+            {@const previewOccasion = template.featuredOccasionId ? getOccasion(template.featuredOccasionId) : selectedOccasion}
+            <article class="template-card">
+              <div class="template-card__preview">
+                <ExactTemplateFrame
+                  draft={{
+                    occasionId: previewOccasion.id,
+                    templateId: template.id,
+                    ...structuredClone(previewOccasion.defaults),
+                    sections: { story: true, schedule: true, rsvp: true, faq: true, gallery: true },
+                  }}
+                  showChrome={false}
+                  thumbnail={true}
+                  title={`${template.name} exact template thumbnail`}
+                />
+                <button class="preview-pill" type="button" onclick={() => onPreview(template.id)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                  Preview
                 </button>
               </div>
-            </div>
-          </article>
-        {/each}
+
+              <div class="template-card__body">
+                <div class="template-meta">
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3>{template.name}</h3>
+                  </div>
+                </div>
+                <div class="template-actions">
+                  <button class="button button--cream" type="button" onclick={() => onCustomize(template.id)}>
+                    Use this design <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          {/each}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="how-section section-shell" id="how-it-works" aria-labelledby="how-heading">
-    <div class="how-layout">
-      <div class="how-copy">
-        <p class="overline"><span></span> Simple by design</p>
-        <h2 id="how-heading">From idea to invite<br />in three easy steps.</h2>
-        <p>Create your invitation, choose a plan, then open your event dashboard.</p>
-        <button class="button button--dark" type="button" onclick={scrollToTemplates}>
-          Create your invitation
-        </button>
+    <section class="storefront-how" id="how-it-works" aria-labelledby="how-heading">
+      <div class="storefront-shell storefront-how__layout">
+        <div class="storefront-how__copy storefront-reveal" use:reveal>
+          <p class="storefront-kicker">How it works</p>
+          <h2 class="storefront-heading" id="how-heading">From idea to invitation<br />in <em>three effortless steps.</em></h2>
+          <a class="storefront-text-link" href="#templates">Create your invitation <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="storefront-steps storefront-reveal" use:reveal={{ delay: 100 }}>
+          <li><div><h3>Create your invitation</h3><p>Choose a design and make it yours in the live editor.</p></div></li>
+          <li><div><h3>Choose your plan</h3><p>Compare what’s included and review your invitation at checkout.</p></div></li>
+          <li><div><h3>Open your dashboard</h3><p>Manage replies, organise your guest list, and plan the seating.</p></div></li>
+        </ol>
       </div>
+    </section>
 
-      <ol class="steps-list">
-        <li>
-          <span>01</span>
-          <div><strong>Create your invitation</strong><p>Choose a design, add your event details, and see your invitation take shape.</p></div>
-        </li>
-        <li>
-          <span>02</span>
-          <div><strong>Choose your plan</strong><p>Compare the plans and review your invitation before checkout.</p></div>
-        </li>
-        <li>
-          <span>03</span>
-          <div><strong>Start planning your event</strong><p>Track RSVPs, organize your guest list, and arrange seating—all in one place.</p></div>
-        </li>
-      </ol>
+    <div class="storefront-plans storefront-reveal" use:reveal><PlansPage {onBuyPlan} /></div>
+  </main>
+
+  <footer class="storefront-footer">
+    <div class="storefront-shell storefront-footer__inner storefront-reveal" use:reveal>
+      <a class="brand storefront-brand" href="#top" aria-label="ourmoments.io home">
+        <LogoMark />
+        <span>ourmoments<span>.io</span></span>
+      </a>
+      <nav aria-label="Footer navigation">
+        <a href="#templates">Templates</a>
+        <a href="#product-preview">Live demo</a>
+        <a href="#plans">Plans</a>
+        <button type="button" onclick={() => (contactOpen = true)}>Contact</button>
+      </nav>
+      <small>© {new Date().getFullYear()} ourmoments.io</small>
     </div>
-  </section>
+  </footer>
 
-  <PlansPage {onBuyPlan} />
-
-  <!--<section class="closing-banner">
-    <div class="closing-shape closing-shape--one" aria-hidden="true"></div>
-    <div class="closing-shape closing-shape--two" aria-hidden="true"></div>
-    <p class="overline"><span></span> A little corner of the internet, just for you</p>
-    <h2>Some moments are too special<br /><em>not to share.</em></h2>
-    <button class="button button--dark button--large" type="button" onclick={scrollToTemplates}>
-      Create your invitation <span aria-hidden="true">↗</span>
-    </button>
-  </section>-->
-</main>
-
-<footer class="site-footer">
-  <div class="brand brand--footer">
-    <LogoMark />
-    <span>ourmoments<span>.io</span></span>
-  </div>
-  <p>Beautifully simple invitations for the days worth remembering.</p>
-  <div class="footer-links"><a href="#templates">Templates</a><a href="#product-preview">Demo</a><a href="#plans">Plans</a><button type="button" onclick={() => (contactOpen = true)}>CONTACT</button><span>© 2026</span></div>
-</footer>
-
-{#if contactOpen}<ContactModal onClose={() => (contactOpen = false)} />{/if}
+  {#if contactOpen}<ContactModal onClose={() => (contactOpen = false)} />{/if}
+</div>

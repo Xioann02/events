@@ -7,11 +7,11 @@
 
 <section class:standalone class="plans-page" id="plans" aria-labelledby="plans-heading">
   <header class="plans-intro">
-    <svelte:element this={Heading} id="plans-heading">{standalone ? 'Choose your plan.' : 'Choose your kind of celebration.'}</svelte:element>
+    <svelte:element this={Heading} id="plans-heading">{standalone ? 'Choose your plan.' : 'Made for every celebration.'}</svelte:element>
     {#if standalone}
       <p><strong>{title}</strong> · {templateName}</p>
     {:else}
-      <p>Choose a plan to start with a design.</p>
+      <p>Choose the experience that feels right for your event.</p>
     {/if}
   </header>
 
