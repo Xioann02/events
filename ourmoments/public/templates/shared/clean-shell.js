@@ -6,7 +6,7 @@ const heroImages = {
   strawberry: '/templates/playful/assets/couple-walk-C0r5aIvg.jpg',
   form: '/templates/modern/assets/modern-couple-DibzADZ7.jpg',
   gazette: '/templates/luxury/assets/couple-walk-C0r5aIvg.jpg',
-  noir: '/templates/noir/black-tie-cover.jpg',
+  noir: '/templates/noir/noir-hero-v2.png',
   vesper: '/templates/vesper/black-tie-cover.jpg',
   silver: '/templates/silver/black-tie-cover.jpg',
   sable: '/templates/sable/black-tie-cover.jpg',
@@ -16,6 +16,7 @@ const heroImages = {
   evergreen: '/templates/luxury/assets/reception-table-CIBkfnPF.jpg',
   riviera: '/templates/luxury/assets/reception-table-CIBkfnPF.jpg',
   kiln: '/templates/modern/assets/modern-couple-DibzADZ7.jpg',
+  monument: '/templates/monument/monument-hero.png',
 }
 const heroAlts = {
   cobalt: 'Two people walking together',
@@ -34,6 +35,7 @@ const heroAlts = {
   evergreen: 'A table set for an evening celebration',
   riviera: 'A table set for a celebration',
   kiln: 'A couple walking up an architectural staircase',
+  monument: 'A newlywed couple walking through monumental coastal architecture',
 }
 
 document.body.innerHTML = `

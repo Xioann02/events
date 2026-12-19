@@ -134,7 +134,8 @@
     flex-shrink: 0;
     padding: 5px 8px;
     border-radius: 999px;
-    color: #68151d;
+    color:     color: #f3eded;
+    background: #2d5c83;;
     background: #f5e8e7;
     font-size: max(13px, 0.7rem);
     text-align: right;

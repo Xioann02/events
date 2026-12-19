@@ -534,6 +534,14 @@ export const templates = [
     palette: ['#e8eadf', '#1e201d', '#f4f1ea'],
   },
   {
+    id: 'monument',
+    name: 'Monument 01',
+    personality: 'Epic & minimal',
+    description: 'Monumental photography, oversized type and a precise flash of electric blue.',
+    price: 49,
+    palette: ['#f5f4ef', '#101114', '#3157ff', '#aebeff'],
+  },
+  {
     id: 'strawberry',
     name: 'Strawberry Social',
     personality: 'Sweet & playful',

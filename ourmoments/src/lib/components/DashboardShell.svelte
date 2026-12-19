@@ -1,5 +1,43 @@
 <script>
   import { onMount, tick } from 'svelte'
+  import ArmchairIcon from 'phosphor-svelte/lib/ArmchairIcon'
+  import BriefcaseIcon from 'phosphor-svelte/lib/BriefcaseIcon'
+  import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon'
+  import ArrowRightIcon from 'phosphor-svelte/lib/ArrowRightIcon'
+  import ArrowSquareOutIcon from 'phosphor-svelte/lib/ArrowSquareOutIcon'
+  import ArrowsInLineHorizontalIcon from 'phosphor-svelte/lib/ArrowsInLineHorizontalIcon'
+  import ArrowsOutLineHorizontalIcon from 'phosphor-svelte/lib/ArrowsOutLineHorizontalIcon'
+  import CaretDownIcon from 'phosphor-svelte/lib/CaretDownIcon'
+  import CaretLeftIcon from 'phosphor-svelte/lib/CaretLeftIcon'
+  import CaretRightIcon from 'phosphor-svelte/lib/CaretRightIcon'
+  import ChatCircleTextIcon from 'phosphor-svelte/lib/ChatCircleTextIcon'
+  import ChatTextIcon from 'phosphor-svelte/lib/ChatTextIcon'
+  import CheckIcon from 'phosphor-svelte/lib/CheckIcon'
+  import ClockIcon from 'phosphor-svelte/lib/ClockIcon'
+  import CircleIcon from 'phosphor-svelte/lib/CircleIcon'
+  import CursorIcon from 'phosphor-svelte/lib/CursorIcon'
+  import DotsSixVerticalIcon from 'phosphor-svelte/lib/DotsSixVerticalIcon'
+  import DotsThreeVerticalIcon from 'phosphor-svelte/lib/DotsThreeVerticalIcon'
+  import DownloadSimpleIcon from 'phosphor-svelte/lib/DownloadSimpleIcon'
+  import EnvelopeSimpleIcon from 'phosphor-svelte/lib/EnvelopeSimpleIcon'
+  import GiftIcon from 'phosphor-svelte/lib/GiftIcon'
+  import GlobeSimpleIcon from 'phosphor-svelte/lib/GlobeSimpleIcon'
+  import HouseSimpleIcon from 'phosphor-svelte/lib/HouseSimpleIcon'
+  import ImagesSquareIcon from 'phosphor-svelte/lib/ImagesSquareIcon'
+  import ListIcon from 'phosphor-svelte/lib/ListIcon'
+  import ListChecksIcon from 'phosphor-svelte/lib/ListChecksIcon'
+  import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon'
+  import MinusIcon from 'phosphor-svelte/lib/MinusIcon'
+  import MusicNotesSimpleIcon from 'phosphor-svelte/lib/MusicNotesSimpleIcon'
+  import NotebookIcon from 'phosphor-svelte/lib/NotebookIcon'
+  import PencilSimpleIcon from 'phosphor-svelte/lib/PencilSimpleIcon'
+  import PlusIcon from 'phosphor-svelte/lib/PlusIcon'
+  import ShareNetworkIcon from 'phosphor-svelte/lib/ShareNetworkIcon'
+  import SquareIcon from 'phosphor-svelte/lib/SquareIcon'
+  import TrashSimpleIcon from 'phosphor-svelte/lib/TrashSimpleIcon'
+  import TextTIcon from 'phosphor-svelte/lib/TextTIcon'
+  import UsersIcon from 'phosphor-svelte/lib/UsersIcon'
+  import XIcon from 'phosphor-svelte/lib/XIcon'
   import { formatEventDate, getTemplate } from '../catalog.js'
   import { getDashboardCountdown } from '../dashboard-countdown.js'
   import { createGift, createGuest, createSong, createTable, createVendor, dashboardSummary } from '../dashboard-data.js'
@@ -9,27 +47,28 @@
   import stillLifePhoto from '../../assets/editorial-still-life.jpg'
   import LogoMark from './LogoMark.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
+  import DashboardSortIcon from './DashboardSortIcon.svelte'
 
   let { account, site, sites = [], data = $bindable(), onHome, onEditWebsite, onSelectSite, onPreviewWebsite, onNotify, onViewDemoWebsite } = $props()
 
   const navGroups = [
     { label: 'Home', items: [
-      { id: 'overview', label: 'Overview', glyph: '⌂' },
+      { id: 'overview', label: 'Overview', icon: HouseSimpleIcon },
     ] },
     { label: 'Guests', items: [
-      { id: 'guests', label: 'Guest list', glyph: '◎' },
-      { id: 'seating', label: 'Table seating', glyph: '⊞' },
-      { id: 'messages', label: 'Messages', glyph: '✉' },
+      { id: 'guests', label: 'Guest list', icon: UsersIcon },
+      { id: 'seating', label: 'Table seating', icon: ArmchairIcon },
+      { id: 'messages', label: 'Messages', icon: ChatCircleTextIcon },
     ] },
     { label: 'Planning', items: [
-      { id: 'notes', label: 'Calendar and Notes', glyph: '✎' },
-      { id: 'vendors', label: 'Vendors', glyph: '▤' },
-      { id: 'gifts', label: 'Gifts', glyph: '◇' },
-      { id: 'music', label: 'Music', glyph: '♪' },
-      { id: 'photos', label: 'Photos', glyph: '▧' },
+      { id: 'notes', label: 'Calendar and Notes', icon: NotebookIcon },
+      { id: 'vendors', label: 'Vendors', icon: BriefcaseIcon },
+      { id: 'gifts', label: 'Gifts', icon: GiftIcon },
+      { id: 'music', label: 'Music', icon: MusicNotesSimpleIcon },
+      { id: 'photos', label: 'Photos', icon: ImagesSquareIcon },
     ] },
     { label: 'Invitation', hostOnly: true, items: [
-      { id: 'website', label: 'Website', glyph: '↗' },
+      { id: 'website', label: 'Website', icon: GlobeSimpleIcon },
     ] },
   ]
 
@@ -39,6 +78,7 @@
 
   let active = $state('overview')
   let mobileNavOpen = $state(false)
+  let eventMenuOpen = $state(false)
   let guestSearch = $state('')
   let giftSearch = $state('')
   let musicSearch = $state('')
@@ -124,6 +164,7 @@
 
   let summary = $derived(dashboardSummary(data))
   let template = $derived(getTemplate(site.templateId))
+  let otherSites = $derived(sites.filter((item) => item.id !== site.id))
   let eventCountdown = $derived(getDashboardCountdown(site.date, site.draft?.time, countdownNow))
   let selectedFloorShape = $derived((data.floorPlan?.shapes ?? []).find((shape) => shape.id === selectedFloorShapeId))
   let floorTableShape = $derived(data.floorPlan?.tableShape === 'rectangle' ? 'rectangle' : 'round')
@@ -239,8 +280,8 @@
   }
 
   function sortArrow(sort, key) {
-    if (sort.key !== key) return '↕'
-    return sort.direction === 'asc' ? '↑' : '↓'
+    if (sort.key !== key) return 'none'
+    return sort.direction
   }
 
   function addGuest(event) {
@@ -485,6 +526,7 @@
 
   function closeGuestMenuFromOutside(event) {
     if (!event.target.closest?.('.guest-action-menu')) openRowMenuKey = ''
+    if (!event.target.closest?.('.dashboard-event-switcher')) eventMenuOpen = false
     if (!event.target.closest?.('.general-note-card')) {
       if (document.activeElement?.closest?.('.general-note-card')) document.activeElement.blur()
       activeGeneralNoteId = ''
@@ -1973,6 +2015,7 @@
   onkeydown={(event) => {
     if (event.key === 'Escape') {
       openRowMenuKey = ''
+      eventMenuOpen = false
       closeForms()
     }
     handleFloorShapeDeleteKey(event)
@@ -1995,19 +2038,45 @@
         <LogoMark />
         <span>ourmoments<span>.io</span></span>
       </button>
-      <button class="dashboard-nav-close" type="button" onclick={() => (mobileNavOpen = false)} aria-label="Close navigation">×</button>
+      <button class="dashboard-nav-close" type="button" onclick={() => (mobileNavOpen = false)} aria-label="Close navigation"><XIcon size={20} weight="light" /></button>
     </div>
 
     <div class="dashboard-event-switcher">
-      <span>Current event</span>
+      <span>{sites.length > 1 ? 'Events' : 'Current event'}</span>
       {#if sites.length > 1}
-        <select aria-label="Current event" value={site.id} onchange={(event) => onSelectSite(event.currentTarget.value)}>
-          {#each sites as item (item.id)}
-            <option value={item.id}>{item.title}</option>
-          {/each}
-        </select>
+        <button
+          class:open={eventMenuOpen}
+          class="dashboard-event-switcher__trigger"
+          type="button"
+          aria-expanded={eventMenuOpen}
+          aria-controls="dashboard-event-menu"
+          onclick={() => (eventMenuOpen = !eventMenuOpen)}
+        >
+          <span>
+            <strong>{site.title || data.eventName}</strong>
+            <small>{site.date ? formatEventDate(site.date) : 'Date to be confirmed'}</small>
+          </span>
+          <CaretDownIcon size={16} weight="light" aria-hidden="true" />
+        </button>
+        {#if eventMenuOpen}
+          <div class="dashboard-event-switcher__menu" id="dashboard-event-menu" role="menu">
+            {#each otherSites as item (item.id)}
+              <button type="button" role="menuitem" onclick={() => { eventMenuOpen = false; onSelectSite(item.id) }}>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.date ? formatEventDate(item.date) : 'Date to be confirmed'}</small>
+                </span>
+              </button>
+            {/each}
+          </div>
+        {/if}
       {:else}
-        <strong>{data.eventName}</strong>
+        <div class="dashboard-event-switcher__trigger is-static">
+          <span>
+            <strong>{site.title || data.eventName}</strong>
+            <small>{site.date ? formatEventDate(site.date) : 'Date to be confirmed'}</small>
+          </span>
+        </div>
       {/if}
     </div>
 
@@ -2015,8 +2084,9 @@
       {#each navGroups.filter((group) => !onViewDemoWebsite || !group.hostOnly) as group}
         <div class="dashboard-nav-group" role="group" aria-label={group.label}>
           {#each group.items as item}
+            {@const Icon = item.icon}
             <button class:active={active === item.id} type="button" onclick={() => navigate(item.id)}>
-              <i aria-hidden="true">{item.glyph}</i>
+              <i aria-hidden="true"><Icon size={18} weight="light" /></i>
               <span>{item.label}</span>
               {#if item.id === 'guests' && summary.pending > 0}<b>{summary.pending}</b>{/if}
             </button>
@@ -2037,7 +2107,7 @@
 
   <main class="dashboard-main">
     <header class="dashboard-topbar">
-      <button class="dashboard-menu" type="button" onclick={() => (mobileNavOpen = true)} aria-label="Open navigation">☰</button>
+      <button class="dashboard-menu" type="button" onclick={() => (mobileNavOpen = true)} aria-label="Open navigation"><ListIcon size={20} weight="light" /></button>
       <div class="dashboard-topbar__event">
         <span>{onViewDemoWebsite || site.isSample ? 'Sample event' : site.planName || 'Your event'}</span>
         <i></i>
@@ -2047,7 +2117,7 @@
         {#if onViewDemoWebsite}
           <button type="button" onclick={onViewDemoWebsite}>View guest website</button>
         {:else}
-          <button type="button" onclick={onPreviewWebsite}>View website <span aria-hidden="true">↗</span></button>
+          <button type="button" onclick={onPreviewWebsite}>View website <ArrowSquareOutIcon size={16} weight="light" aria-hidden="true" /></button>
           <button type="button" onclick={onEditWebsite}>Edit website</button>
         {/if}
       </div>
@@ -2074,10 +2144,10 @@
           </header>
 
           <div class="dashboard-metrics">
-            <article><span>Guests</span><strong>{summary.total}</strong><p>{data.guests.length} invitations</p><i>◎</i></article>
-            <article><span>Attending</span><strong>{summary.attending}</strong><p>{Math.round((summary.attending / Math.max(1, summary.total)) * 100)}% confirmed</p><i>✓</i></article>
-            <article><span>Awaiting reply</span><strong>{summary.pending}</strong><p>Send a gentle reminder</p><i>◷</i></article>
-            <article><span>Seats assigned</span><strong>{data.guests.filter((guest) => guest.tableId).reduce((total, guest) => total + guest.party, 0)}</strong><p>Across {data.tables.length} tables</p><i>⊞</i></article>
+            <article><span>Guests</span><strong>{summary.total}</strong><p>{data.guests.length} invitations</p><i><UsersIcon size={18} weight="light" /></i></article>
+            <article><span>Attending</span><strong>{summary.attending}</strong><p>{Math.round((summary.attending / Math.max(1, summary.total)) * 100)}% confirmed</p><i><CheckIcon size={18} weight="light" /></i></article>
+            <article><span>Awaiting reply</span><strong>{summary.pending}</strong><p>Send a gentle reminder</p><i><ClockIcon size={18} weight="light" /></i></article>
+            <article><span>Seats assigned</span><strong>{data.guests.filter((guest) => guest.tableId).reduce((total, guest) => total + guest.party, 0)}</strong><p>Across {data.tables.length} tables</p><i><ArmchairIcon size={18} weight="light" /></i></article>
           </div>
 
           <div class="dashboard-overview-grid">
@@ -2085,7 +2155,7 @@
               <div class="dashboard-panel-heading"><div><span>Next up</span><h2>Finish your guest plan</h2></div><b>{Math.round((data.guests.filter((guest) => guest.tableId).length / Math.max(1, data.guests.length)) * 100)}%</b></div>
               <div class="dashboard-progress"><i style={`width:${Math.round((data.guests.filter((guest) => guest.tableId).length / Math.max(1, data.guests.length)) * 100)}%`}></i></div>
               <p>{unassignedGuests.length} attending {unassignedGuests.length === 1 ? 'guest still needs' : 'guests still need'} a seat.</p>
-              <button type="button" onclick={() => navigate('seating')}>Arrange seating <span>→</span></button>
+              <button type="button" onclick={() => navigate('seating')}>Arrange seating <ArrowRightIcon size={16} weight="light" /></button>
             </section>
 
             <section class="dashboard-panel dashboard-activity">
@@ -2100,8 +2170,8 @@
             <section class="dashboard-panel dashboard-quick-actions">
               <div class="dashboard-panel-heading"><div><span>Shortcuts</span><h2>Keep things moving</h2></div></div>
               <div>
-                <button type="button" onclick={() => { navigate('guests'); openGuestRow() }}><i>+</i><span><strong>Add a guest</strong><small>Grow your guest list</small></span><b>→</b></button>
-                <button type="button" onclick={() => navigate('photos')}><i>▧</i><span><strong>Review photos</strong><small>{data.photos.filter((photo) => photo.status === 'pending').length} waiting</small></span><b>→</b></button>
+                <button type="button" onclick={() => { navigate('guests'); openGuestRow() }}><i><PlusIcon size={18} weight="light" /></i><span><strong>Add a guest</strong><small>Grow your guest list</small></span><b><ArrowRightIcon size={16} weight="light" /></b></button>
+                <button type="button" onclick={() => navigate('photos')}><i><ImagesSquareIcon size={18} weight="light" /></i><span><strong>Review photos</strong><small>{data.photos.filter((photo) => photo.status === 'pending').length} waiting</small></span><b><ArrowRightIcon size={16} weight="light" /></b></button>
               </div>
             </section>
 
@@ -2122,23 +2192,23 @@
         <section class="dashboard-view" aria-labelledby="guests-heading">
           <header class="dashboard-page-heading">
             <div><h1 id="guests-heading">Guest list</h1><p>Keep every invitation, reply and dietary note together.</p></div>
-            <button class="dashboard-primary" type="button" onclick={openGuestRow}>+ Add guest</button>
+            <button class="dashboard-primary" type="button" onclick={openGuestRow}><PlusIcon size={16} weight="light" /> Add guest</button>
           </header>
 
           <div class="table-topbar">
-            <div class="table-topbar-left"><label class="table-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={guestSearch} placeholder="Search guests" aria-label="Search guests or email" /><span>{filteredGuests.length}</span></label>{#if visibleSelectedGuestIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedGuestIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change RSVP for selected guests" onchange={(event) => updateSelectedGuestStatus(event.currentTarget.value)}><option value="" selected disabled>RSVP</option><option value="attending">Attending</option><option value="pending">Pending</option><option value="declined">Declined</option></select></label><button type="button" class="bulk-share-button" onclick={() => openGuestShareModal(visibleSelectedGuestIds)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.1M8.7 13.3l6.6 4.1" /></svg>Invite</button><button type="button" class="bulk-delete-button" aria-label="Delete selected guests" title="Delete selected" onclick={() => requestBulkDelete('guests')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg></button></div>{/if}</div>
-            <div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter guests by RSVP"><button class:active={rsvpFilter === 'all'} type="button" onclick={() => (rsvpFilter = 'all')}>All <strong>{summary.total}</strong></button><button class:active={rsvpFilter === 'attending'} type="button" onclick={() => (rsvpFilter = 'attending')}>Attending <strong>{summary.attending}</strong></button><button class:active={rsvpFilter === 'pending'} type="button" onclick={() => (rsvpFilter = 'pending')}>Pending <strong>{summary.pending}</strong></button><button class:active={rsvpFilter === 'declined'} type="button" onclick={() => (rsvpFilter = 'declined')}>Declined <strong>{summary.declined}</strong></button></div><button class="table-download-button" type="button" onclick={downloadGuestCsv} aria-label="Download guest list CSV" title="Download to CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></button></div>
+            <div class="table-topbar-left"><label class="table-search-field"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={guestSearch} placeholder="Search guests" aria-label="Search guests or email" /><span>{filteredGuests.length}</span></label>{#if visibleSelectedGuestIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedGuestIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change RSVP for selected guests" onchange={(event) => updateSelectedGuestStatus(event.currentTarget.value)}><option value="" selected disabled>RSVP</option><option value="attending">Attending</option><option value="pending">Pending</option><option value="declined">Declined</option></select></label><button type="button" class="bulk-share-button" onclick={() => openGuestShareModal(visibleSelectedGuestIds)}><ShareNetworkIcon size={16} weight="light" aria-hidden="true" />Invite</button><button type="button" class="bulk-delete-button" aria-label="Delete selected guests" title="Delete selected" onclick={() => requestBulkDelete('guests')}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>{/if}</div>
+            <div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter guests by RSVP"><button class:active={rsvpFilter === 'all'} type="button" onclick={() => (rsvpFilter = 'all')}>All <strong>{summary.total}</strong></button><button class:active={rsvpFilter === 'attending'} type="button" onclick={() => (rsvpFilter = 'attending')}>Attending <strong>{summary.attending}</strong></button><button class:active={rsvpFilter === 'pending'} type="button" onclick={() => (rsvpFilter = 'pending')}>Pending <strong>{summary.pending}</strong></button><button class:active={rsvpFilter === 'declined'} type="button" onclick={() => (rsvpFilter = 'declined')}>Declined <strong>{summary.declined}</strong></button></div><button class="table-download-button" type="button" onclick={downloadGuestCsv} aria-label="Download guest list CSV" title="Download to CSV"><DownloadSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>
           </div>
 
           <div class="dashboard-table-wrap" role="region" aria-label="Guest list table">
             <table class="dashboard-data-table dashboard-guest-table">
               <thead><tr>
-                <th aria-sort={guestSort.key === 'name' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someVisibleGuestsSelected} type="checkbox" checked={allVisibleGuestsSelected} onchange={(event) => selectVisibleGuests(event.currentTarget.checked)} aria-label="Select all visible guests" /><button class="guest-sort-button" class:sorted={guestSort.key === 'name'} type="button" onclick={() => sortGuests('name')}>Name <span aria-hidden="true">{sortArrow(guestSort, 'name')}</span></button></div></th>
-                <th aria-sort={guestSort.key === 'party' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'party'} type="button" onclick={() => sortGuests('party')}>Guests <span aria-hidden="true">{sortArrow(guestSort, 'party')}</span></button></th>
-                <th aria-sort={guestSort.key === 'email' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'email'} type="button" onclick={() => sortGuests('email')}>Contact details <span aria-hidden="true">{sortArrow(guestSort, 'email')}</span></button></th>
-                <th aria-sort={guestSort.key === 'meal' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'meal'} type="button" onclick={() => sortGuests('meal')}>Note <span aria-hidden="true">{sortArrow(guestSort, 'meal')}</span></button></th>
-                <th aria-sort={guestSort.key === 'invitedVia' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'invitedVia'} type="button" onclick={() => sortGuests('invitedVia')}>Invitation <span aria-hidden="true">{sortArrow(guestSort, 'invitedVia')}</span></button></th>
-                <th aria-sort={guestSort.key === 'status' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'status'} type="button" onclick={() => sortGuests('status')}>RSVP <span aria-hidden="true">{sortArrow(guestSort, 'status')}</span></button></th>
+                <th aria-sort={guestSort.key === 'name' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someVisibleGuestsSelected} type="checkbox" checked={allVisibleGuestsSelected} onchange={(event) => selectVisibleGuests(event.currentTarget.checked)} aria-label="Select all visible guests" /><button class="guest-sort-button" class:sorted={guestSort.key === 'name'} type="button" onclick={() => sortGuests('name')}>Name <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'name')} /></span></button></div></th>
+                <th aria-sort={guestSort.key === 'party' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'party'} type="button" onclick={() => sortGuests('party')}>Guests <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'party')} /></span></button></th>
+                <th aria-sort={guestSort.key === 'email' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'email'} type="button" onclick={() => sortGuests('email')}>Contact details <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'email')} /></span></button></th>
+                <th aria-sort={guestSort.key === 'meal' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'meal'} type="button" onclick={() => sortGuests('meal')}>Note <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'meal')} /></span></button></th>
+                <th aria-sort={guestSort.key === 'invitedVia' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'invitedVia'} type="button" onclick={() => sortGuests('invitedVia')}>Invitation <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'invitedVia')} /></span></button></th>
+                <th aria-sort={guestSort.key === 'status' ? (guestSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={guestSort.key === 'status'} type="button" onclick={() => sortGuests('status')}>RSVP <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(guestSort, 'status')} /></span></button></th>
                 <th class="guest-action-heading"><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -2153,13 +2223,13 @@
                     <td class="guest-row-action-cell">
                       <div class="guest-action-menu">
                         <button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('guest', guest.id)} aria-label={`Actions for ${guest.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `guest:${guest.id}`}>
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+                          <DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" />
                         </button>
                         {#if openRowMenuKey === `guest:${guest.id}`}
                           <div class:opens-up={index >= sortedGuests.length - 2} class="guest-menu-popover" role="menu">
-                            <button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openGuestEditModal(guest) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>Edit</button>
-                            <button type="button" role="menuitem" onclick={() => openGuestShareModal([guest.id])}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.1M8.7 13.3l6.6 4.1" /></svg>Invite</button>
-                            <button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; guestToDelete = guest }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>Delete</button>
+                            <button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openGuestEditModal(guest) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button>
+                            <button type="button" role="menuitem" onclick={() => openGuestShareModal([guest.id])}><ShareNetworkIcon size={16} weight="light" aria-hidden="true" />Invite</button>
+                            <button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; guestToDelete = guest }}><TrashSimpleIcon size={16} weight="light" aria-hidden="true" />Delete</button>
                           </div>
                         {/if}
                       </div>
@@ -2189,15 +2259,15 @@
             </div>
             {#if seatingView === 'floor'}
               <div class="floor-plan-toolbar" role="group" aria-label="Floor plan tools">
-                <button class="floor-plan-tool" class:active={floorTool === 'select'} type="button" aria-label="Select and move" data-tooltip="Select and move" aria-pressed={floorTool === 'select'} onclick={() => (floorTool = 'select')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v17l5-5 3 6 3-1-3-6h7L5 3z" /></svg></button>
-                <button class="floor-plan-tool" class:active={floorTool === 'rect'} type="button" aria-label="Rectangle" data-tooltip="Rectangle" aria-pressed={floorTool === 'rect'} onclick={() => (floorTool = 'rect')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" /></svg></button>
-                <button class="floor-plan-tool" class:active={floorTool === 'circle'} type="button" aria-label="Circle" data-tooltip="Circle" aria-pressed={floorTool === 'circle'} onclick={() => (floorTool = 'circle')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg></button>
-                <button class="floor-plan-tool" class:active={floorTool === 'line'} type="button" aria-label="Line" data-tooltip="Line" aria-pressed={floorTool === 'line'} onclick={() => (floorTool = 'line')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 14-14" /></svg></button>
-                <button class="floor-plan-tool floor-plan-text-tool" class:active={floorTool === 'text'} type="button" aria-label="Text" data-tooltip="Text" aria-pressed={floorTool === 'text'} onclick={() => (floorTool = 'text')}><span aria-hidden="true">T</span></button>
+                <button class="floor-plan-tool" class:active={floorTool === 'select'} type="button" aria-label="Select and move" data-tooltip="Select and move" aria-pressed={floorTool === 'select'} onclick={() => (floorTool = 'select')}><CursorIcon size={17} weight="light" aria-hidden="true" /></button>
+                <button class="floor-plan-tool" class:active={floorTool === 'rect'} type="button" aria-label="Rectangle" data-tooltip="Rectangle" aria-pressed={floorTool === 'rect'} onclick={() => (floorTool = 'rect')}><SquareIcon size={17} weight="light" aria-hidden="true" /></button>
+                <button class="floor-plan-tool" class:active={floorTool === 'circle'} type="button" aria-label="Circle" data-tooltip="Circle" aria-pressed={floorTool === 'circle'} onclick={() => (floorTool = 'circle')}><CircleIcon size={17} weight="light" aria-hidden="true" /></button>
+                <button class="floor-plan-tool" class:active={floorTool === 'line'} type="button" aria-label="Line" data-tooltip="Line" aria-pressed={floorTool === 'line'} onclick={() => (floorTool = 'line')}><MinusIcon size={17} weight="light" aria-hidden="true" /></button>
+                <button class="floor-plan-tool floor-plan-text-tool" class:active={floorTool === 'text'} type="button" aria-label="Text" data-tooltip="Text" aria-pressed={floorTool === 'text'} onclick={() => (floorTool = 'text')}><TextTIcon size={17} weight="light" aria-hidden="true" /></button>
                 {#if selectedFloorShape && floorTool === 'select'}
-                  <button class="floor-plan-tool floor-plan-delete" type="button" aria-label="Delete shape" data-tooltip="Delete shape" onclick={deleteSelectedFloorShape}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6" /></svg></button>
+                  <button class="floor-plan-tool floor-plan-delete" type="button" aria-label="Delete shape" data-tooltip="Delete shape" onclick={deleteSelectedFloorShape}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button>
                 {/if}
-                <button class="floor-plan-tool floor-plan-undo" type="button" onclick={undoFloorShape} disabled={!data.floorPlan?.shapes?.length} aria-label="Undo last shape" data-tooltip="Undo last shape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" /></svg></button>
+                <button class="floor-plan-tool floor-plan-undo" type="button" onclick={undoFloorShape} disabled={!data.floorPlan?.shapes?.length} aria-label="Undo last shape" data-tooltip="Undo last shape"><ArrowCounterClockwiseIcon size={17} weight="light" aria-hidden="true" /></button>
               </div>
             {:else}
               <span class="seating-tools-placeholder" aria-hidden="true"></span>
@@ -2264,9 +2334,9 @@
                       </button>
                       {#if openFloorTableId === table.id}
                         <div class="floor-table-popover" role="dialog" tabindex="-1" aria-label={`${table.name} seated guests`}>
-                          <header><strong>{table.name}</strong><button type="button" aria-label="Close guest list" onclick={() => (openFloorTableId = '')}>×</button></header>
+                          <header><strong>{table.name}</strong><button type="button" aria-label="Close guest list" onclick={() => (openFloorTableId = '')}><XIcon size={18} weight="light" /></button></header>
                           {#if seated.length > 0}
-                            <ul>{#each seated as guest (guest.id)}<li><span>{guest.name}</span><button type="button" title="Unassign guest" aria-label={`Unassign ${guest.name} from ${table.name}`} onclick={() => unassignGuestFromTable(guest)}>×</button></li>{/each}</ul>
+                            <ul>{#each seated as guest (guest.id)}<li><span>{guest.name}</span><button type="button" title="Unassign guest" aria-label={`Unassign ${guest.name} from ${table.name}`} onclick={() => unassignGuestFromTable(guest)}><XIcon size={18} weight="light" /></button></li>{/each}</ul>
                           {:else}
                             <p>No guests seated yet.</p>
                           {/if}
@@ -2284,11 +2354,11 @@
               {@const seated = tableGuests(table.id)}
               {@const occupied = tablePartyCount(table.id)}
               <article class:over-capacity={occupied > table.capacity} class="seating-table" ondragover={(event) => event.preventDefault()} ondrop={() => dropGuest(table.id)}>
-                <header><span>0{tableIndex + 1}</span><div><input value={table.name} onchange={(event) => (data = { ...data, tables: data.tables.map((item) => item.id === table.id ? { ...item, name: event.currentTarget.value } : item) })} aria-label="Table name" /><small>{occupied} of {table.capacity} seats</small></div><button type="button" onclick={() => removeTable(table.id)} aria-label={`Remove ${table.name}`}>×</button></header>
+                <header><span>0{tableIndex + 1}</span><div><input value={table.name} onchange={(event) => (data = { ...data, tables: data.tables.map((item) => item.id === table.id ? { ...item, name: event.currentTarget.value } : item) })} aria-label="Table name" /><small>{occupied} of {table.capacity} seats</small></div><button type="button" onclick={() => removeTable(table.id)} aria-label={`Remove ${table.name}`}><XIcon size={18} weight="light" /></button></header>
                 <div class:capacity-warning={seatCapacityWarning?.tableId === table.id} class={`seating-table__visual seating-table__visual--${floorTableShape}`}><div><strong>{table.name}</strong><span>{table.capacity} seats</span></div>{#each Array(table.capacity) as _, seat}{@const seatedGuest = guestForSeat(table.id, seat)}<button class:filled={Boolean(seatedGuest)} class:warning={seatCapacityWarning?.tableId === table.id && !seatedGuest} class="seating-chair" style={seatDotStyle(seat, table.capacity, floorTableShape, 'list')} type="button" aria-label={seatedGuest ? `Seat ${seat + 1}, ${seatedGuest.name}. Choose guest` : `Seat ${seat + 1}, empty. Choose guest`} title={seatedGuest?.name ?? 'Choose guest'} onclick={() => openGuestPickerForSeat(table, seat)}></button>{/each}</div>
                 {#if seatCapacityWarning?.tableId === table.id}<p class="seating-capacity-warning" role="alert"><strong>Not enough seats</strong>{seatCapacityWarning.message}</p>{/if}
                 <div class="seating-table__guests" role="list">
-                  {#each seated as guest}<div class="seating-guest-row" role="listitem" draggable="true" ondragstart={() => (draggedGuestId = guest.id)}><i class={avatarTone(guest.id || guest.name)}>{guest.name.slice(0, 1)}</i><span>{guest.name}<small>Party of {guest.party}</small></span><b aria-hidden="true">⋮⋮</b><button type="button" title="Unassign guest" aria-label={`Unassign ${guest.name} from ${table.name}`} onclick={() => unassignGuestFromTable(guest)}>×</button></div>{/each}
+                  {#each seated as guest}<div class="seating-guest-row" role="listitem" draggable="true" ondragstart={() => (draggedGuestId = guest.id)}><i class={avatarTone(guest.id || guest.name)}>{guest.name.slice(0, 1)}</i><span>{guest.name}<small>Party of {guest.party}</small></span><b aria-hidden="true"><DotsSixVerticalIcon size={18} weight="light" /></b><button type="button" title="Unassign guest" aria-label={`Unassign ${guest.name} from ${table.name}`} onclick={() => unassignGuestFromTable(guest)}><XIcon size={18} weight="light" /></button></div>{/each}
                   {#if seated.length === 0}<p>Drop guests here</p>{/if}
                 </div>
               </article>
@@ -2311,19 +2381,19 @@
       {:else if active === 'gifts'}
         <section class="dashboard-view" aria-labelledby="gifts-heading">
           <header class="dashboard-page-heading"><div><h1 id="gifts-heading">Gift list</h1><p>Track monetary gifts and meaningful items, linked directly to your guests.</p></div><button class="dashboard-primary" type="button" onclick={() => openGiftForm()}>+ Add gift</button></header>
-          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={giftSearch} placeholder="Search gifts" aria-label="Search gifts" /><span>{filteredGifts.length}</span></label>{#if visibleSelectedGiftIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedGiftIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change thank-you status for selected gifts" onchange={(event) => updateSelectedGiftStatus(event.currentTarget.value)}><option value="" selected disabled>Status</option><option value="thanked">Thanked</option><option value="pending">Pending</option></select></label><button type="button" class="bulk-delete-button" aria-label="Delete selected gifts" title="Delete selected" onclick={() => requestBulkDelete('gifts')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter gifts"><button class:active={giftFilter === 'all'} type="button" onclick={() => (giftFilter = 'all')}>All <strong>{data.gifts.length}</strong></button><button class:active={giftFilter === 'thanked'} type="button" onclick={() => (giftFilter = 'thanked')}>Thanked <strong>{data.gifts.filter((gift) => gift.thanked).length}</strong></button><button class:active={giftFilter === 'pending'} type="button" onclick={() => (giftFilter = 'pending')}>Pending <strong>{data.gifts.filter((gift) => !gift.thanked).length}</strong></button></div><button class="table-download-button" type="button" onclick={downloadGiftCsv} aria-label="Download gift list CSV" title="Download to CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></button></div></div>
+          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={giftSearch} placeholder="Search gifts" aria-label="Search gifts" /><span>{filteredGifts.length}</span></label>{#if visibleSelectedGiftIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedGiftIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change thank-you status for selected gifts" onchange={(event) => updateSelectedGiftStatus(event.currentTarget.value)}><option value="" selected disabled>Status</option><option value="thanked">Thanked</option><option value="pending">Pending</option></select></label><button type="button" class="bulk-delete-button" aria-label="Delete selected gifts" title="Delete selected" onclick={() => requestBulkDelete('gifts')}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter gifts"><button class:active={giftFilter === 'all'} type="button" onclick={() => (giftFilter = 'all')}>All <strong>{data.gifts.length}</strong></button><button class:active={giftFilter === 'thanked'} type="button" onclick={() => (giftFilter = 'thanked')}>Thanked <strong>{data.gifts.filter((gift) => gift.thanked).length}</strong></button><button class:active={giftFilter === 'pending'} type="button" onclick={() => (giftFilter = 'pending')}>Pending <strong>{data.gifts.filter((gift) => !gift.thanked).length}</strong></button></div><button class="table-download-button" type="button" onclick={downloadGiftCsv} aria-label="Download gift list CSV" title="Download to CSV"><DownloadSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div></div>
           <div class="dashboard-table-wrap" role="region" aria-label="Gift list table">
             <table class="dashboard-data-table dashboard-gift-table">
               <thead><tr>
-                <th aria-sort={giftSort.key === 'guest' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someGiftsSelected} type="checkbox" checked={allGiftsSelected} onchange={(event) => selectAllGifts(event.currentTarget.checked)} aria-label="Select all gifts" /><button class="guest-sort-button" class:sorted={giftSort.key === 'guest'} type="button" onclick={() => toggleTableSort('gifts', 'guest')}>Guest <span aria-hidden="true">{sortArrow(giftSort, 'guest')}</span></button></div></th>
-                <th aria-sort={giftSort.key === 'type' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'type'} type="button" onclick={() => toggleTableSort('gifts', 'type')}>Gift type <span aria-hidden="true">{sortArrow(giftSort, 'type')}</span></button></th>
-                <th aria-sort={giftSort.key === 'giftValue' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'giftValue'} type="button" onclick={() => toggleTableSort('gifts', 'giftValue')}>Amount or gift <span aria-hidden="true">{sortArrow(giftSort, 'giftValue')}</span></button></th>
-                <th aria-sort={giftSort.key === 'note' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'note'} type="button" onclick={() => toggleTableSort('gifts', 'note')}>Note <span aria-hidden="true">{sortArrow(giftSort, 'note')}</span></button></th>
-                <th aria-sort={giftSort.key === 'thanked' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'thanked'} type="button" onclick={() => toggleTableSort('gifts', 'thanked')}>Thank you <span aria-hidden="true">{sortArrow(giftSort, 'thanked')}</span></button></th>
+                <th aria-sort={giftSort.key === 'guest' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someGiftsSelected} type="checkbox" checked={allGiftsSelected} onchange={(event) => selectAllGifts(event.currentTarget.checked)} aria-label="Select all gifts" /><button class="guest-sort-button" class:sorted={giftSort.key === 'guest'} type="button" onclick={() => toggleTableSort('gifts', 'guest')}>Guest <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(giftSort, 'guest')} /></span></button></div></th>
+                <th aria-sort={giftSort.key === 'type' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'type'} type="button" onclick={() => toggleTableSort('gifts', 'type')}>Gift type <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(giftSort, 'type')} /></span></button></th>
+                <th aria-sort={giftSort.key === 'giftValue' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'giftValue'} type="button" onclick={() => toggleTableSort('gifts', 'giftValue')}>Amount or gift <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(giftSort, 'giftValue')} /></span></button></th>
+                <th aria-sort={giftSort.key === 'note' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'note'} type="button" onclick={() => toggleTableSort('gifts', 'note')}>Note <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(giftSort, 'note')} /></span></button></th>
+                <th aria-sort={giftSort.key === 'thanked' ? (giftSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={giftSort.key === 'thanked'} type="button" onclick={() => toggleTableSort('gifts', 'thanked')}>Thank you <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(giftSort, 'thanked')} /></span></button></th>
                 <th class="table-actions-heading"><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
-                {#each sortedGifts as gift, index}<tr class:thanked={gift.thanked}><td><input class="bulk-select-checkbox" type="checkbox" checked={selectedGiftIds.includes(gift.id)} onchange={() => toggleGiftSelection(gift.id)} aria-label={`Select gift from ${gift.guest}`} /><i class={avatarTone(gift.guestId || gift.guest)}>{gift.guest.slice(0, 1)}</i><span><strong>{gift.guest}</strong></span></td><td><span class={`gift-type gift-type--${gift.type}`}>{gift.type === 'money' ? 'Money' : 'Item'}</span></td><td><strong class="gift-value">{giftLabel(gift)}</strong></td><td><span class="gift-note">{gift.note || 'No note added'}</span></td><td><span class="gift-thank-toggle" class:active={gift.thanked}><i>{gift.thanked ? '✓' : ''}</i>{gift.thanked ? 'Thanked' : 'Pending'}</span></td><td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('gift', gift.id)} aria-label={`Actions for gift from ${gift.guest}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `gift:${gift.id}`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></button>{#if openRowMenuKey === `gift:${gift.id}`}<div class:opens-up={index >= sortedGifts.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openGiftEditModal(gift) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeGift(gift.id) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>Delete</button></div>{/if}</div></td></tr>{/each}
+                {#each sortedGifts as gift, index}<tr class:thanked={gift.thanked}><td><input class="bulk-select-checkbox" type="checkbox" checked={selectedGiftIds.includes(gift.id)} onchange={() => toggleGiftSelection(gift.id)} aria-label={`Select gift from ${gift.guest}`} /><i class={avatarTone(gift.guestId || gift.guest)}>{gift.guest.slice(0, 1)}</i><span><strong>{gift.guest}</strong></span></td><td><span class={`gift-type gift-type--${gift.type}`}>{gift.type === 'money' ? 'Money' : 'Item'}</span></td><td><strong class="gift-value">{giftLabel(gift)}</strong></td><td><span class="gift-note">{gift.note || 'No note added'}</span></td><td><span class="gift-thank-toggle" class:active={gift.thanked}><i>{#if gift.thanked}<CheckIcon size={13} weight="light" />{/if}</i>{gift.thanked ? 'Thanked' : 'Pending'}</span></td><td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('gift', gift.id)} aria-label={`Actions for gift from ${gift.guest}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `gift:${gift.id}`}><DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" /></button>{#if openRowMenuKey === `gift:${gift.id}`}<div class:opens-up={index >= sortedGifts.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openGiftEditModal(gift) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeGift(gift.id) }}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" />Delete</button></div>{/if}</div></td></tr>{/each}
               </tbody>
             </table>
           </div>
@@ -2333,22 +2403,22 @@
         <section class="dashboard-view" aria-labelledby="music-heading">
           <header class="dashboard-page-heading"><div><h1 id="music-heading">Music</h1><p>Add official Spotify, Apple Music, and YouTube Music players for songs and playlists.</p></div><button class="dashboard-primary" type="button" onclick={openMusicForm}>+ Add music</button></header>
 
-          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={musicSearch} placeholder="Search music" aria-label="Search songs or links" /><span>{filteredSongs.length}</span></label>{#if visibleSelectedSongIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedSongIds.length} selected</span><button type="button" class="bulk-delete-button" aria-label="Delete selected songs" title="Delete selected" onclick={() => requestBulkDelete('music')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg></button></div>{/if}</div><div class="table-topbar-right"><button class="table-download-button" type="button" onclick={downloadMusicCsv} aria-label="Download music list CSV" title="Download to CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></button></div></div>
+          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={musicSearch} placeholder="Search music" aria-label="Search songs or links" /><span>{filteredSongs.length}</span></label>{#if visibleSelectedSongIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedSongIds.length} selected</span><button type="button" class="bulk-delete-button" aria-label="Delete selected songs" title="Delete selected" onclick={() => requestBulkDelete('music')}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>{/if}</div><div class="table-topbar-right"><button class="table-download-button" type="button" onclick={downloadMusicCsv} aria-label="Download music list CSV" title="Download to CSV"><DownloadSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div></div>
 
           <div class="dashboard-table-wrap" role="region" aria-label="Music list table">
             <table class="dashboard-data-table dashboard-music-table">
               <thead><tr>
-                <th aria-sort={musicSort.key === 'name' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someSongsSelected} type="checkbox" checked={allSongsSelected} onchange={(event) => selectAllSongs(event.currentTarget.checked)} aria-label="Select all songs" /><button class="guest-sort-button" class:sorted={musicSort.key === 'name'} type="button" onclick={() => toggleTableSort('music', 'name')}>Song <span aria-hidden="true">{sortArrow(musicSort, 'name')}</span></button></div></th>
-                <th aria-sort={musicSort.key === 'link' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={musicSort.key === 'link'} type="button" onclick={() => toggleTableSort('music', 'link')}>Link <span aria-hidden="true">{sortArrow(musicSort, 'link')}</span></button></th>
-                <th aria-sort={musicSort.key === 'type' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={musicSort.key === 'type'} type="button" onclick={() => toggleTableSort('music', 'type')}>Type <span aria-hidden="true">{sortArrow(musicSort, 'type')}</span></button></th>
+                <th aria-sort={musicSort.key === 'name' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someSongsSelected} type="checkbox" checked={allSongsSelected} onchange={(event) => selectAllSongs(event.currentTarget.checked)} aria-label="Select all songs" /><button class="guest-sort-button" class:sorted={musicSort.key === 'name'} type="button" onclick={() => toggleTableSort('music', 'name')}>Song <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(musicSort, 'name')} /></span></button></div></th>
+                <th aria-sort={musicSort.key === 'link' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={musicSort.key === 'link'} type="button" onclick={() => toggleTableSort('music', 'link')}>Link <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(musicSort, 'link')} /></span></button></th>
+                <th aria-sort={musicSort.key === 'type' ? (musicSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={musicSort.key === 'type'} type="button" onclick={() => toggleTableSort('music', 'type')}>Type <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(musicSort, 'type')} /></span></button></th>
                 <th><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
                 {#each sortedSongs as song, index (song.id)}
                   {@const music = musicDetails(song.link)}
-                  <tr class:music-row-open={openMusicPlayerId === song.id}><td><input class="bulk-select-checkbox" type="checkbox" checked={selectedSongIds.includes(song.id)} onchange={() => toggleSongSelection(song.id)} aria-label={`Select ${song.name}`} /><span class="music-song-name"><i aria-hidden="true">♪</i><strong>{song.name}</strong></span></td><td>{#if music}<div class={`music-table-player-bar music-table-player-bar--${music.platform}`}><span><i aria-hidden="true"></i>{music.platformLabel} {music.kindLabel}</span><button type="button" aria-expanded={openMusicPlayerId === song.id} aria-controls={`music-player-${song.id}`} onclick={() => (openMusicPlayerId = openMusicPlayerId === song.id ? '' : song.id)}>{openMusicPlayerId === song.id ? 'Close' : 'Open player'}</button></div>{:else if song.link}<a class="music-link" href={songLinkHref(song.link)} target="_blank" rel="noreferrer">Open link <span aria-hidden="true">↗</span></a>{:else}<span class="music-no-link">No link</span>{/if}</td><td><span class={`music-type music-type--${song.type}`}>{songTypeLabel(song.type)}</span></td><td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('music', song.id)} aria-label={`Actions for ${song.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `music:${song.id}`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></button>{#if openRowMenuKey === `music:${song.id}`}<div class:opens-up={index >= sortedSongs.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openMusicEditModal(song) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeSong(song.id) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>Delete</button></div>{/if}</div></td></tr>
+                  <tr class:music-row-open={openMusicPlayerId === song.id}><td><input class="bulk-select-checkbox" type="checkbox" checked={selectedSongIds.includes(song.id)} onchange={() => toggleSongSelection(song.id)} aria-label={`Select ${song.name}`} /><span class="music-song-name"><i aria-hidden="true"><MusicNotesSimpleIcon size={16} weight="light" /></i><strong>{song.name}</strong></span></td><td>{#if music}<div class={`music-table-player-bar music-table-player-bar--${music.platform}`}><span><i aria-hidden="true"></i>{music.platformLabel} {music.kindLabel}</span><button type="button" aria-expanded={openMusicPlayerId === song.id} aria-controls={`music-player-${song.id}`} onclick={() => (openMusicPlayerId = openMusicPlayerId === song.id ? '' : song.id)}>{openMusicPlayerId === song.id ? 'Close' : 'Open player'}</button></div>{:else if song.link}<a class="music-link" href={songLinkHref(song.link)} target="_blank" rel="noreferrer">Open link <ArrowSquareOutIcon size={15} weight="light" aria-hidden="true" /></a>{:else}<span class="music-no-link">No link</span>{/if}</td><td><span class={`music-type music-type--${song.type}`}>{songTypeLabel(song.type)}</span></td><td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('music', song.id)} aria-label={`Actions for ${song.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `music:${song.id}`}><DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" /></button>{#if openRowMenuKey === `music:${song.id}`}<div class:opens-up={index >= sortedSongs.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openMusicEditModal(song) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeSong(song.id) }}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" />Delete</button></div>{/if}</div></td></tr>
                   {#if music && openMusicPlayerId === song.id}
-                    <tr class="music-expanded-player-row"><td colspan="4"><div id={`music-player-${song.id}`} class="music-expanded-player"><iframe class={`music-embed music-embed--${music.platform}`} src={music.embedUrl} title={`${song.name} on ${music.platformLabel}`} height={music.height} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><div><p>Playback availability depends on the visitor’s region, login, and subscription.</p><a href={musicFallbackUrl(song.link)} target="_blank" rel="noreferrer">Open in Music App <span aria-hidden="true">↗</span></a></div></div></td></tr>
+                    <tr class="music-expanded-player-row"><td colspan="4"><div id={`music-player-${song.id}`} class="music-expanded-player"><iframe class={`music-embed music-embed--${music.platform}`} src={music.embedUrl} title={`${song.name} on ${music.platformLabel}`} height={music.height} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><div><p>Playback availability depends on the visitor’s region, login, and subscription.</p><a href={musicFallbackUrl(song.link)} target="_blank" rel="noreferrer">Open in Music App <ArrowSquareOutIcon size={15} weight="light" aria-hidden="true" /></a></div></div></td></tr>
                   {/if}
                 {:else}
                   <tr class="music-empty-row"><td colspan="4"><p>No songs added yet. Add your first song to start planning the soundtrack.</p></td></tr>
@@ -2365,17 +2435,17 @@
             <button class="dashboard-primary" type="button" onclick={openMessageForm}>Send message</button>
           </header>
 
-          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={messageSearch} placeholder="Search messages" aria-label="Search messages" /><span>{filteredMessages.length}</span></label>{#if visibleSelectedMessageIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedMessageIds.length} selected</span><button type="button" class="bulk-delete-button" aria-label="Delete selected messages" title="Delete selected" onclick={() => requestBulkDelete('messages')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter messages"><button class:active={messageFilter === 'all'} type="button" onclick={() => (messageFilter = 'all')}>All <strong>{(data.messages ?? []).length}</strong></button><button class:active={messageFilter === 'received'} type="button" onclick={() => (messageFilter = 'received')}>Received <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'received').length}</strong></button><button class:active={messageFilter === 'sent'} type="button" onclick={() => (messageFilter = 'sent')}>Sent <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'sent').length}</strong></button><button class:active={messageFilter === 'unread'} type="button" onclick={() => (messageFilter = 'unread')}>Unread <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'received' && !message.read).length}</strong></button></div><button class="table-download-button" type="button" onclick={downloadMessageCsv} aria-label="Download messages CSV" title="Download to CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></button></div></div>
+          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={messageSearch} placeholder="Search messages" aria-label="Search messages" /><span>{filteredMessages.length}</span></label>{#if visibleSelectedMessageIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedMessageIds.length} selected</span><button type="button" class="bulk-delete-button" aria-label="Delete selected messages" title="Delete selected" onclick={() => requestBulkDelete('messages')}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Filter messages"><button class:active={messageFilter === 'all'} type="button" onclick={() => (messageFilter = 'all')}>All <strong>{(data.messages ?? []).length}</strong></button><button class:active={messageFilter === 'received'} type="button" onclick={() => (messageFilter = 'received')}>Received <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'received').length}</strong></button><button class:active={messageFilter === 'sent'} type="button" onclick={() => (messageFilter = 'sent')}>Sent <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'sent').length}</strong></button><button class:active={messageFilter === 'unread'} type="button" onclick={() => (messageFilter = 'unread')}>Unread <strong>{(data.messages ?? []).filter((message) => messageDirection(message) === 'received' && !message.read).length}</strong></button></div><button class="table-download-button" type="button" onclick={downloadMessageCsv} aria-label="Download messages CSV" title="Download to CSV"><DownloadSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div></div>
 
           <div class="dashboard-table-wrap" role="region" aria-label="Guest messages table">
             <table class="dashboard-data-table dashboard-message-table">
               <thead><tr>
-                <th aria-sort={messageSort.key === 'name' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someMessagesSelected} type="checkbox" checked={allMessagesSelected} onchange={(event) => selectAllMessages(event.currentTarget.checked)} aria-label="Select all messages" /><button class="guest-sort-button" class:sorted={messageSort.key === 'name'} type="button" onclick={() => toggleTableSort('messages', 'name')}>Guest <span aria-hidden="true">{sortArrow(messageSort, 'name')}</span></button></div></th>
-                <th aria-sort={messageSort.key === 'sentAt' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'sentAt'} type="button" onclick={() => toggleTableSort('messages', 'sentAt')}>Date <span aria-hidden="true">{sortArrow(messageSort, 'sentAt')}</span></button></th>
-                <th aria-sort={messageSort.key === 'direction' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'direction'} type="button" onclick={() => toggleTableSort('messages', 'direction')}>Direction <span aria-hidden="true">{sortArrow(messageSort, 'direction')}</span></button></th>
-                <th aria-sort={messageSort.key === 'contact' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'contact'} type="button" onclick={() => toggleTableSort('messages', 'contact')}>Contact details <span aria-hidden="true">{sortArrow(messageSort, 'contact')}</span></button></th>
-                <th aria-sort={messageSort.key === 'message' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'message'} type="button" onclick={() => toggleTableSort('messages', 'message')}>Message <span aria-hidden="true">{sortArrow(messageSort, 'message')}</span></button></th>
-                <th aria-sort={messageSort.key === 'read' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'read'} type="button" onclick={() => toggleTableSort('messages', 'read')}>Status <span aria-hidden="true">{sortArrow(messageSort, 'read')}</span></button></th>
+                <th aria-sort={messageSort.key === 'name' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someMessagesSelected} type="checkbox" checked={allMessagesSelected} onchange={(event) => selectAllMessages(event.currentTarget.checked)} aria-label="Select all messages" /><button class="guest-sort-button" class:sorted={messageSort.key === 'name'} type="button" onclick={() => toggleTableSort('messages', 'name')}>Guest <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'name')} /></span></button></div></th>
+                <th aria-sort={messageSort.key === 'sentAt' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'sentAt'} type="button" onclick={() => toggleTableSort('messages', 'sentAt')}>Date <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'sentAt')} /></span></button></th>
+                <th aria-sort={messageSort.key === 'direction' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'direction'} type="button" onclick={() => toggleTableSort('messages', 'direction')}>Direction <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'direction')} /></span></button></th>
+                <th aria-sort={messageSort.key === 'contact' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'contact'} type="button" onclick={() => toggleTableSort('messages', 'contact')}>Contact details <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'contact')} /></span></button></th>
+                <th aria-sort={messageSort.key === 'message' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'message'} type="button" onclick={() => toggleTableSort('messages', 'message')}>Message <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'message')} /></span></button></th>
+                <th aria-sort={messageSort.key === 'read' ? (messageSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={messageSort.key === 'read'} type="button" onclick={() => toggleTableSort('messages', 'read')}>Status <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(messageSort, 'read')} /></span></button></th>
                 <th><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -2386,8 +2456,8 @@
                     <td><span class={`message-direction message-direction--${messageDirection(message)}`}><strong>{messageDirection(message) === 'sent' ? 'Sent' : 'Received'}</strong><small>{messageDirection(message) === 'sent' ? 'via' : 'from'} {messageChannelLabel(message.channel ?? 'website')}</small></span></td>
                     <td><span class="message-contact">{#if message.email}<a href={`mailto:${message.email}`}>{message.email}</a>{/if}{#if message.phone}<a href={`tel:${message.phone}`}>{message.phone}</a>{/if}{#if !message.email && !message.phone}<small>No contact details</small>{/if}</span></td>
                     <td><p class="message-copy">{message.message}</p></td>
-                    <td>{#if messageDirection(message) === 'sent'}<span class="message-delivery-status"><i>✓</i>Sent</span>{:else}<span class:active={message.read} class="message-read-toggle"><i>{message.read ? '✓' : ''}</i>{message.read ? 'Read' : 'Unread'}</span>{/if}</td>
-                    <td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('message', message.id)} aria-label={`Actions for message from ${message.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `message:${message.id}`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></button>{#if openRowMenuKey === `message:${message.id}`}<div class:opens-up={index >= sortedMessages.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openMessageEditModal(message) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeMessage(message.id) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>Delete</button></div>{/if}</div></td>
+                    <td>{#if messageDirection(message) === 'sent'}<span class="message-delivery-status"><i><CheckIcon size={13} weight="light" /></i>Sent</span>{:else}<span class:active={message.read} class="message-read-toggle"><i>{#if message.read}<CheckIcon size={13} weight="light" />{/if}</i>{message.read ? 'Read' : 'Unread'}</span>{/if}</td>
+                    <td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('message', message.id)} aria-label={`Actions for message from ${message.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `message:${message.id}`}><DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" /></button>{#if openRowMenuKey === `message:${message.id}`}<div class:opens-up={index >= sortedMessages.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openMessageEditModal(message) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeMessage(message.id) }}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" />Delete</button></div>{/if}</div></td>
                   </tr>
                 {:else}
                   <tr class="message-empty-row"><td colspan="7"><p>No messages yet. Website replies and messages sent to guests will appear here.</p></td></tr>
@@ -2404,17 +2474,17 @@
             <button class="dashboard-primary" type="button" onclick={openVendorForm}>+ Add vendor</button>
           </header>
 
-          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={vendorSearch} placeholder="Search vendors" aria-label="Search vendors" /><span>{filteredVendors.length}</span></label>{#if visibleSelectedVendorIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedVendorIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change status for selected vendors" onchange={(event) => updateSelectedVendorStatus(event.currentTarget.value)}><option value="" selected disabled>Status</option><option value="researching">Researching</option><option value="contacted">Contacted</option><option value="quoted">Quote received</option><option value="booked">Booked</option><option value="paid">Paid</option></select></label><button type="button" class="bulk-delete-button" aria-label="Delete selected vendors" title="Delete selected" onclick={() => requestBulkDelete('vendors')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Vendor status and budget"><button class:active={vendorFilter === 'all'} type="button" onclick={() => (vendorFilter = 'all')}>All <strong>{(data.vendors ?? []).length}</strong></button><button class:active={vendorFilter === 'booked'} type="button" onclick={() => (vendorFilter = 'booked')}>Booked <strong>{(data.vendors ?? []).filter((vendor) => ['booked', 'paid'].includes(vendor.status)).length}</strong></button><button class:active={vendorFilter === 'planning'} type="button" onclick={() => (vendorFilter = 'planning')}>Planning <strong>{(data.vendors ?? []).filter((vendor) => !['booked', 'paid'].includes(vendor.status)).length}</strong></button><span class="table-info-chip">Budget <strong>€{(data.vendors ?? []).reduce((total, vendor) => total + (Number(vendor.cost) || 0), 0).toLocaleString()}</strong></span></div><button class="table-download-button" type="button" onclick={downloadVendorCsv} aria-label="Download vendors CSV" title="Download to CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 18v3h14v-3" /></svg></button></div></div>
+          <div class="table-topbar"><div class="table-topbar-left"><label class="table-search-field"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={vendorSearch} placeholder="Search vendors" aria-label="Search vendors" /><span>{filteredVendors.length}</span></label>{#if visibleSelectedVendorIds.length > 0}<div class="table-selected-actions"><span>{visibleSelectedVendorIds.length} selected</span><label class="bulk-rsvp-control"><select aria-label="Change status for selected vendors" onchange={(event) => updateSelectedVendorStatus(event.currentTarget.value)}><option value="" selected disabled>Status</option><option value="researching">Researching</option><option value="contacted">Contacted</option><option value="quoted">Quote received</option><option value="booked">Booked</option><option value="paid">Paid</option></select></label><button type="button" class="bulk-delete-button" aria-label="Delete selected vendors" title="Delete selected" onclick={() => requestBulkDelete('vendors')}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div>{/if}</div><div class="table-topbar-right"><div class="table-filter-chips" role="group" aria-label="Vendor status and budget"><button class:active={vendorFilter === 'all'} type="button" onclick={() => (vendorFilter = 'all')}>All <strong>{(data.vendors ?? []).length}</strong></button><button class:active={vendorFilter === 'booked'} type="button" onclick={() => (vendorFilter = 'booked')}>Booked <strong>{(data.vendors ?? []).filter((vendor) => ['booked', 'paid'].includes(vendor.status)).length}</strong></button><button class:active={vendorFilter === 'planning'} type="button" onclick={() => (vendorFilter = 'planning')}>Planning <strong>{(data.vendors ?? []).filter((vendor) => !['booked', 'paid'].includes(vendor.status)).length}</strong></button><span class="table-info-chip">Budget <strong>€{(data.vendors ?? []).reduce((total, vendor) => total + (Number(vendor.cost) || 0), 0).toLocaleString()}</strong></span></div><button class="table-download-button" type="button" onclick={downloadVendorCsv} aria-label="Download vendors CSV" title="Download to CSV"><DownloadSimpleIcon size={17} weight="light" aria-hidden="true" /></button></div></div>
 
           <div class="dashboard-table-wrap" role="region" aria-label="Vendor list table">
             <table class="dashboard-data-table dashboard-vendor-table">
               <thead><tr>
-                <th aria-sort={vendorSort.key === 'name' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someVendorsSelected} type="checkbox" checked={allVendorsSelected} onchange={(event) => selectAllVendors(event.currentTarget.checked)} aria-label="Select all vendors" /><button class="guest-sort-button" class:sorted={vendorSort.key === 'name'} type="button" onclick={() => toggleTableSort('vendors', 'name')}>Vendor <span aria-hidden="true">{sortArrow(vendorSort, 'name')}</span></button></div></th>
-                <th aria-sort={vendorSort.key === 'category' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'category'} type="button" onclick={() => toggleTableSort('vendors', 'category')}>Category <span aria-hidden="true">{sortArrow(vendorSort, 'category')}</span></button></th>
-                <th aria-sort={vendorSort.key === 'contact' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'contact'} type="button" onclick={() => toggleTableSort('vendors', 'contact')}>Contact <span aria-hidden="true">{sortArrow(vendorSort, 'contact')}</span></button></th>
-                <th aria-sort={vendorSort.key === 'cost' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'cost'} type="button" onclick={() => toggleTableSort('vendors', 'cost')}>Budget <span aria-hidden="true">{sortArrow(vendorSort, 'cost')}</span></button></th>
-                <th aria-sort={vendorSort.key === 'status' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'status'} type="button" onclick={() => toggleTableSort('vendors', 'status')}>Status <span aria-hidden="true">{sortArrow(vendorSort, 'status')}</span></button></th>
-                <th aria-sort={vendorSort.key === 'note' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'note'} type="button" onclick={() => toggleTableSort('vendors', 'note')}>Notes <span aria-hidden="true">{sortArrow(vendorSort, 'note')}</span></button></th>
+                <th aria-sort={vendorSort.key === 'name' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><div class="bulk-header-cell"><input class="bulk-select-checkbox" use:setIndeterminate={someVendorsSelected} type="checkbox" checked={allVendorsSelected} onchange={(event) => selectAllVendors(event.currentTarget.checked)} aria-label="Select all vendors" /><button class="guest-sort-button" class:sorted={vendorSort.key === 'name'} type="button" onclick={() => toggleTableSort('vendors', 'name')}>Vendor <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'name')} /></span></button></div></th>
+                <th aria-sort={vendorSort.key === 'category' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'category'} type="button" onclick={() => toggleTableSort('vendors', 'category')}>Category <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'category')} /></span></button></th>
+                <th aria-sort={vendorSort.key === 'contact' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'contact'} type="button" onclick={() => toggleTableSort('vendors', 'contact')}>Contact <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'contact')} /></span></button></th>
+                <th aria-sort={vendorSort.key === 'cost' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'cost'} type="button" onclick={() => toggleTableSort('vendors', 'cost')}>Budget <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'cost')} /></span></button></th>
+                <th aria-sort={vendorSort.key === 'status' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'status'} type="button" onclick={() => toggleTableSort('vendors', 'status')}>Status <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'status')} /></span></button></th>
+                <th aria-sort={vendorSort.key === 'note' ? (vendorSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}><button class="guest-sort-button" class:sorted={vendorSort.key === 'note'} type="button" onclick={() => toggleTableSort('vendors', 'note')}>Notes <span aria-hidden="true"><DashboardSortIcon direction={sortArrow(vendorSort, 'note')} /></span></button></th>
                 <th><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -2426,7 +2496,7 @@
                     <td><span class="vendor-budget"><strong>{vendor.cost ? `€${Number(vendor.cost).toLocaleString()}` : 'Not set'}</strong><small>{vendor.deposit ? `€${Number(vendor.deposit).toLocaleString()} deposit` : 'No deposit recorded'}</small></span></td>
                     <td><span class={`vendor-status vendor-status--${vendor.status}`}>{vendor.status === 'quoted' ? 'Quote received' : vendor.status.charAt(0).toUpperCase() + vendor.status.slice(1)}</span></td>
                     <td><span class="vendor-note">{vendor.note || 'No notes'}</span></td>
-                    <td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('vendor', vendor.id)} aria-label={`Actions for ${vendor.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `vendor:${vendor.id}`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></button>{#if openRowMenuKey === `vendor:${vendor.id}`}<div class:opens-up={index >= sortedVendors.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openVendorEditModal(vendor) }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; vendorToDelete = vendor }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5" /></svg>Delete</button></div>{/if}</div></td>
+                    <td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('vendor', vendor.id)} aria-label={`Actions for ${vendor.name}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `vendor:${vendor.id}`}><DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" /></button>{#if openRowMenuKey === `vendor:${vendor.id}`}<div class:opens-up={index >= sortedVendors.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openVendorEditModal(vendor) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; vendorToDelete = vendor }}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" />Delete</button></div>{/if}</div></td>
                   </tr>
                 {:else}
                   <tr class="vendor-empty-row"><td colspan="7"><p>No vendors added yet. Add your first supplier to start tracking plans and costs.</p></td></tr>
@@ -2440,7 +2510,7 @@
         <section class="dashboard-view notes-view" aria-labelledby="notes-heading">
           <header class="dashboard-page-heading notes-heading">
             <div><h1 id="notes-heading">Calendar and Notes</h1></div>
-            <button class="dashboard-secondary calendar-export-button" type="button" onclick={exportCalendar}><span aria-hidden="true">↓</span> Export calendar</button>
+            <button class="dashboard-secondary calendar-export-button" type="button" onclick={exportCalendar}><DownloadSimpleIcon size={16} weight="light" aria-hidden="true" /> Export calendar</button>
           </header>
 
           <div class="notes-calendar-layout">
@@ -2453,9 +2523,9 @@
               {#if !notesSectionsCollapsed.calendar}
                 <div id="notes-calendar-content">
                   <div class="notes-calendar-toolbar">
-                    <button class="notes-calendar-nav" type="button" aria-label="Previous month" onclick={() => changeCalendarMonth(-1)}>‹</button>
+                    <button class="notes-calendar-nav" type="button" aria-label="Previous month" onclick={() => changeCalendarMonth(-1)}><CaretLeftIcon size={17} weight="light" /></button>
                     <h3>{calendarMonthLabel}</h3>
-                    <button class="notes-calendar-nav" type="button" aria-label="Next month" onclick={() => changeCalendarMonth(1)}>›</button>
+                    <button class="notes-calendar-nav" type="button" aria-label="Next month" onclick={() => changeCalendarMonth(1)}><CaretRightIcon size={17} weight="light" /></button>
                     <button class="notes-today-button" type="button" onclick={goToToday}>Today</button>
                   </div>
                   <div class="notes-calendar-grid" role="grid" aria-label={calendarMonthLabel}>
@@ -2490,7 +2560,7 @@
                       </form>
                     {/if}
                     {#if selectedDayEvents.length}
-                      <ul class="calendar-event-list">{#each selectedDayEvents as event (event.id)}<li><time>{event.time || 'All day'}</time><span>{event.title}</span><button type="button" aria-label={`Remove ${event.title}`} onclick={() => removeCalendarEvent(event.id)}>×</button></li>{/each}</ul>
+                      <ul class="calendar-event-list">{#each selectedDayEvents as event (event.id)}<li><time>{event.time || 'All day'}</time><span>{event.title}</span><button type="button" aria-label={`Remove ${event.title}`} onclick={() => removeCalendarEvent(event.id)}><XIcon size={18} weight="light" /></button></li>{/each}</ul>
                     {:else if !calendarEventFormOpen}
                       <p class="notes-empty-hint">No events for this day.</p>
                     {/if}
@@ -2519,7 +2589,7 @@
                         {:else}
                           <h3 class="general-note-title-display">{note.title || 'Untitled note'}</h3>
                         {/if}
-                        <button class="general-note-drag-handle" type="button" draggable="true" aria-label={`Drag ${note.title || 'note'} to reorder`} title="Drag to reorder" ondragstart={(event) => startGeneralNoteDrag(event, note.id)} ondragend={finishGeneralNoteDrag}><svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1"></circle><circle cx="11" cy="4" r="1"></circle><circle cx="5" cy="10" r="1"></circle><circle cx="11" cy="10" r="1"></circle><circle cx="5" cy="16" r="1"></circle><circle cx="11" cy="16" r="1"></circle></svg></button>
+                        <button class="general-note-drag-handle" type="button" draggable="true" aria-label={`Drag ${note.title || 'note'} to reorder`} title="Drag to reorder" ondragstart={(event) => startGeneralNoteDrag(event, note.id)} ondragend={finishGeneralNoteDrag}><DotsSixVerticalIcon size={18} weight="light" aria-hidden="true" /></button>
                       </div>
                       <div class="general-note-card-actions">
                         <div class="general-note-background-picker" role="group" aria-label="Note background color">
@@ -2527,8 +2597,8 @@
                             <button class:active={(note.color || 'yellow') === color.value} class={`general-note-background-swatch general-note-background-swatch--${color.value}`} type="button" aria-label={`${color.label} background`} aria-pressed={(note.color || 'yellow') === color.value} onclick={() => updateGeneralNote(note.id, { color: color.value })}></button>
                           {/each}
                         </div>
-                        <button class:active={note.fullWidth} class="general-note-width-toggle" type="button" aria-label={note.fullWidth ? `Use half width for ${note.title || 'note'}` : `Make ${note.title || 'note'} full width`} aria-pressed={Boolean(note.fullWidth)} title={note.fullWidth ? 'Use half width' : 'Make full width'} onclick={() => updateGeneralNote(note.id, { fullWidth: !note.fullWidth })}><svg viewBox="0 0 20 20" aria-hidden="true">{#if note.fullWidth}<path d="m7 6-3 4 3 4M13 6l3 4-3 4M4 10h12"></path>{:else}<path d="M8 6 4 10l4 4M12 6l4 4-4 4M4 10h12"></path>{/if}</svg></button>
-                        <button class="general-note-remove" type="button" onmousedown={(event) => event.preventDefault()} onclick={(event) => { event.stopPropagation(); removeGeneralNote(note.id) }} aria-label={`Delete ${note.title || 'note'}`}>×</button>
+                        <button class:active={note.fullWidth} class="general-note-width-toggle" type="button" aria-label={note.fullWidth ? `Use half width for ${note.title || 'note'}` : `Make ${note.title || 'note'} full width`} aria-pressed={Boolean(note.fullWidth)} title={note.fullWidth ? 'Use half width' : 'Make full width'} onclick={() => updateGeneralNote(note.id, { fullWidth: !note.fullWidth })}>{#if note.fullWidth}<ArrowsInLineHorizontalIcon size={17} weight="light" aria-hidden="true" />{:else}<ArrowsOutLineHorizontalIcon size={17} weight="light" aria-hidden="true" />{/if}</button>
+                        <button class="general-note-remove" type="button" onmousedown={(event) => event.preventDefault()} onclick={(event) => { event.stopPropagation(); removeGeneralNote(note.id) }} aria-label={`Delete ${note.title || 'note'}`}><XIcon size={18} weight="light" /></button>
                       </div>
 
                       {#if activeGeneralNoteId === note.id}<div class="general-note-toolbar" role="group" aria-label="Text formatting">
@@ -2545,7 +2615,7 @@
                         <button class:active={noteColorActive(note.id, '#345f83', 'rgb(52,95,131)')} class="general-note-text-color general-note-text-color--blue" type="button" aria-pressed={noteColorActive(note.id, '#345f83', 'rgb(52,95,131)')} onmousedown={(event) => event.preventDefault()} onclick={() => applyGeneralNoteFormat(note.id, 'foreColor', '#345f83')} aria-label="Blue text"></button>
                         <button class:active={noteColorActive(note.id, '#37704a', 'rgb(55,112,74)')} class="general-note-text-color general-note-text-color--green" type="button" aria-pressed={noteColorActive(note.id, '#37704a', 'rgb(55,112,74)')} onmousedown={(event) => event.preventDefault()} onclick={() => applyGeneralNoteFormat(note.id, 'foreColor', '#37704a')} aria-label="Green text"></button>
                         <span aria-hidden="true"></span>
-                        <button class="general-note-checklist-button" type="button" onmousedown={(event) => event.preventDefault()} onclick={() => insertGeneralNoteCheckpoint(note.id)} aria-label="Insert checklist item" title="Insert checklist item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"></circle><path d="m4.8 7 1 1 1.7-2M11 7h9M4 14h4M11 14h9M4 19h4M11 19h9"></path></svg></button>
+                        <button class="general-note-checklist-button" type="button" onmousedown={(event) => event.preventDefault()} onclick={() => insertGeneralNoteCheckpoint(note.id)} aria-label="Insert checklist item" title="Insert checklist item"><ListChecksIcon size={17} weight="light" aria-hidden="true" /></button>
                       </div>{/if}
 
                       <div id={`general-note-editor-${note.id}`} class="general-note-editor" contenteditable="true" role="textbox" tabindex="0" aria-multiline="true" aria-label={`Contents of ${note.title || 'note'}`} data-placeholder="Write a note…" use:richTextEditor={note.content} oninput={(event) => { updateGeneralNoteContent(note.id, event.currentTarget); refreshGeneralNoteFormatting(note.id) }} onclick={(event) => { handleGeneralNoteCheckboxClick(note.id, event); refreshGeneralNoteFormatting(note.id) }} onkeyup={() => refreshGeneralNoteFormatting(note.id)} onmouseup={() => refreshGeneralNoteFormatting(note.id)} onfocus={() => refreshGeneralNoteFormatting(note.id)} onkeydown={(event) => handleGeneralNoteChecklistInput(note.id, event)} onbeforeinput={(event) => handleGeneralNoteChecklistInput(note.id, event)} onpaste={pastePlainNoteText}></div>
@@ -2568,7 +2638,7 @@
           <div class="website-management-grid">
             <section class="website-preview-card">
               <div class={`cart-item__art cart-item__art--${template.id}`}><span>{site.title}</span><i>{site.occasionName}</i></div>
-              <div><h2>{template.name}</h2><p>{site.updatedAt ? `Saved ${new Date(site.updatedAt).toLocaleDateString()}` : 'Saved in this browser'}</p><button type="button" onclick={onPreviewWebsite}>View website <span aria-hidden="true">↗</span></button></div>
+              <div><h2>{template.name}</h2><p>{site.updatedAt ? `Saved ${new Date(site.updatedAt).toLocaleDateString()}` : 'Saved in this browser'}</p><button type="button" onclick={onPreviewWebsite}>View website <ArrowSquareOutIcon size={15} weight="light" aria-hidden="true" /></button></div>
             </section>
           </div>
         </section>
@@ -2580,11 +2650,11 @@
 {#if shareGuestIds.length}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeGuestShareModal()}>
     <div class="dashboard-modal guest-share-modal" role="dialog" aria-modal="true" aria-labelledby="guest-share-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeGuestShareModal} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeGuestShareModal} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="guest-share-heading">Invite guests</h2>
       <p>Choose how to invite {shareGuestIds.length} selected {shareGuestIds.length === 1 ? 'guest' : 'guests'}.</p>
       <form onsubmit={simulateGuestShare}>
-        <fieldset class="share-method-grid"><legend>Invite using</legend>{#each [{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'viber', label: 'Viber' }, { value: 'email', label: 'Email' }, { value: 'sms', label: 'SMS' }] as method}<button class:active={shareMethod === method.value} type="button" aria-pressed={shareMethod === method.value} onclick={() => { shareMethod = method.value; shareResult = null }}>{#if method.value === 'whatsapp'}<svg class="service-logo service-logo--whatsapp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.84 9.84 0 0 0-8.46 14.86L2 22l5.28-1.55A9.86 9.86 0 1 0 12.04 2Zm0 17.92a8 8 0 0 1-4.08-1.12l-.29-.17-3.13.92.93-3.05-.19-.31a7.94 7.94 0 1 1 6.76 3.73Zm4.36-5.96c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.19-1.42-1.33-1.66-.14-.24-.02-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>{:else if method.value === 'viber'}<svg class="service-logo service-logo--viber" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 4.3C17.8 2.4 14.9 2 12 2S6.2 2.4 4.3 4.3 2 8.2 2 11.4c0 3 .4 5.3 2.1 7l-.8 3.4 3.6-1.1c1.5.8 3.2 1.1 5.1 1.1 2.9 0 5.8-.4 7.7-2.3S22 15.6 22 12s-.4-5.8-2.3-7.7Z" /><path class="service-logo-detail" d="M8.2 7.4c.3-.4.8-.5 1.2-.2l1.3 1c.4.3.5.8.2 1.2l-.7.9c.7 1.5 1.8 2.6 3.3 3.3l.9-.7c.4-.3.9-.2 1.2.2l1 1.3c.3.4.2.9-.2 1.2l-.8.7c-.5.4-1.2.6-1.8.4-3.4-1-6.1-3.7-7.1-7.1-.2-.6 0-1.3.4-1.8l.7-.4ZM14.7 7.1c1.2.5 1.9 1.2 2.4 2.4M14.4 4.9c2.5.6 4.1 2.2 4.7 4.7" /></svg>{:else if method.value === 'email'}<svg class="service-logo service-logo--generic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>{:else}<svg class="service-logo service-logo--generic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></svg>{/if}{method.label}</button>{/each}</fieldset>
+        <fieldset class="share-method-grid"><legend>Invite using</legend>{#each [{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'viber', label: 'Viber' }, { value: 'email', label: 'Email' }, { value: 'sms', label: 'SMS' }] as method}<button class:active={shareMethod === method.value} type="button" aria-pressed={shareMethod === method.value} onclick={() => { shareMethod = method.value; shareResult = null }}>{#if method.value === 'whatsapp'}<svg class="service-logo service-logo--whatsapp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.84 9.84 0 0 0-8.46 14.86L2 22l5.28-1.55A9.86 9.86 0 1 0 12.04 2Zm0 17.92a8 8 0 0 1-4.08-1.12l-.29-.17-3.13.92.93-3.05-.19-.31a7.94 7.94 0 1 1 6.76 3.73Zm4.36-5.96c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.19-1.42-1.33-1.66-.14-.24-.02-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>{:else if method.value === 'viber'}<svg class="service-logo service-logo--viber" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 4.3C17.8 2.4 14.9 2 12 2S6.2 2.4 4.3 4.3 2 8.2 2 11.4c0 3 .4 5.3 2.1 7l-.8 3.4 3.6-1.1c1.5.8 3.2 1.1 5.1 1.1 2.9 0 5.8-.4 7.7-2.3S22 15.6 22 12s-.4-5.8-2.3-7.7Z" /><path class="service-logo-detail" d="M8.2 7.4c.3-.4.8-.5 1.2-.2l1.3 1c.4.3.5.8.2 1.2l-.7.9c.7 1.5 1.8 2.6 3.3 3.3l.9-.7c.4-.3.9-.2 1.2.2l1 1.3c.3.4.2.9-.2 1.2l-.8.7c-.5.4-1.2.6-1.8.4-3.4-1-6.1-3.7-7.1-7.1-.2-.6 0-1.3.4-1.8l.7-.4ZM14.7 7.1c1.2.5 1.9 1.2 2.4 2.4M14.4 4.9c2.5.6 4.1 2.2 4.7 4.7" /></svg>{:else if method.value === 'email'}<EnvelopeSimpleIcon class="service-logo service-logo--generic" size={24} weight="light" aria-hidden="true" />{:else}<ChatTextIcon class="service-logo service-logo--generic" size={24} weight="light" aria-hidden="true" />{/if}{method.label}</button>{/each}</fieldset>
         <label><span>Message</span><textarea bind:value={shareMessage} rows="6"></textarea></label>
         <p class="share-development-note">Development preview — Send records the invitation method for valid recipients, but no message is actually delivered.</p>
         {#if shareResult}
@@ -2602,7 +2672,7 @@
 {#if showGuestForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal table-edit-modal" role="dialog" aria-modal="true" aria-labelledby="guest-form-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="guest-form-heading">{editingGuestId ? 'Edit guest' : 'Add guest'}</h2><p>{editingGuestId ? 'Update all saved details for this guest.' : 'Add a guest and their invitation details.'}</p>
       <form id="guest-table-form" onsubmit={addGuest}>
         <label><span>Full name *</span><input bind:value={guestForm.name} required placeholder="Full name" /></label>
@@ -2620,10 +2690,10 @@
 {#if showGiftForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal table-edit-modal" role="dialog" aria-modal="true" aria-labelledby="gift-form-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="gift-form-heading">{editingGiftId ? 'Edit gift' : 'Add gift'}</h2><p>Record the giver, gift details, notes, and thank-you status.</p>
       <form id="gift-table-form" onsubmit={addGift}>
-        <div class="gift-guest-field"><span>Giver</span><button class="message-recipient-open" type="button" onclick={openGiftGuestPicker}><span><strong>{giftForm.guestId ? giftForm.guest : 'Choose a guest'}</strong><small>{giftForm.guestId ? 'Linked to your guest list' : 'Search your guest list'}</small></span><b aria-hidden="true">›</b></button></div>
+        <div class="gift-guest-field"><span>Giver</span><button class="message-recipient-open" type="button" onclick={openGiftGuestPicker}><span><strong>{giftForm.guestId ? giftForm.guest : 'Choose a guest'}</strong><small>{giftForm.guestId ? 'Linked to your guest list' : 'Search your guest list'}</small></span><b aria-hidden="true"><CaretRightIcon size={16} weight="light" /></b></button></div>
         <div class="gift-guest-divider"><span>or enter a name manually</span></div>
         <label><span>Giver name *</span><input value={giftForm.guest} oninput={(event) => updateGiftGuestName(event.currentTarget.value)} required placeholder="Full name" /><small>{giftForm.guestId ? 'Editing the name will unlink this gift from the selected guest.' : 'This name does not need to be in your guest list.'}</small></label>
         <div class="dashboard-form-row"><label><span>Gift type</span><select bind:value={giftForm.type}><option value="money">Money</option><option value="item">Item or other</option></select></label><label><span>Thank you</span><select bind:value={giftForm.thanked}><option value={false}>Pending</option><option value={true}>Thanked</option></select></label></div>
@@ -2638,11 +2708,11 @@
 {#if giftGuestPickerOpen}
   <div class="dashboard-modal-backdrop gift-guest-picker-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && (giftGuestPickerOpen = false)}>
     <div class="dashboard-modal seat-picker-dialog gift-guest-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-guest-picker-heading">
-      <button class="dashboard-modal-close" type="button" onclick={() => (giftGuestPickerOpen = false)} aria-label="Close guest picker">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={() => (giftGuestPickerOpen = false)} aria-label="Close guest picker"><XIcon size={18} weight="light" /></button>
       <span>Add gift</span>
       <h2 id="gift-guest-picker-heading">Choose a guest</h2>
       <p>Search your guest list and choose the giver.</p>
-      <label class="seat-picker-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={giftGuestSearch} type="search" placeholder="Search guests or contact details" aria-label="Search gift giver" /><span>{giftGuestResults.length}</span></label>
+      <label class="seat-picker-search"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={giftGuestSearch} type="search" placeholder="Search guests or contact details" aria-label="Search gift giver" /><span>{giftGuestResults.length}</span></label>
       <div class="seat-picker-list gift-guest-results">
         {#each giftGuestResults as guest (guest.id)}
           <button class:current={giftForm.guestId === guest.id} type="button" onclick={() => selectGiftGuest(guest)}>
@@ -2661,11 +2731,11 @@
 {#if showMusicForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal table-edit-modal" role="dialog" aria-modal="true" aria-labelledby="music-form-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="music-form-heading">{editingSongId ? 'Edit music' : 'Add music'}</h2><p>Add a title and an optional Spotify, Apple Music, YouTube Music, or external link.</p>
       <form id="music-table-form" onsubmit={addSong}>
         <label><span>Title and artist</span><input bind:value={musicForm.name} oninput={scheduleMusicMetadataLookup} placeholder={musicMetadataLoading ? 'Finding title…' : 'Title and artist'} /></label>
-        <label><span>Music link</span><input bind:value={musicForm.link} oninput={scheduleMusicMetadataLookup} type="text" inputmode="url" aria-invalid={musicLinkError ? 'true' : undefined} placeholder="Optional music link" />{#if musicMetadataLoading}<small>Finding title and artist…</small>{:else if detectedMusicLink}<small class="music-link-detected">✓ {detectedMusicLink.platformLabel} detected</small>{:else if musicForm.link.trim()}<small>Saved as an external link without a player.</small>{/if}{#if musicLinkError}<small class="music-link-error">{musicLinkError}</small>{/if}</label>
+        <label><span>Music link</span><input bind:value={musicForm.link} oninput={scheduleMusicMetadataLookup} type="text" inputmode="url" aria-invalid={musicLinkError ? 'true' : undefined} placeholder="Optional music link" />{#if musicMetadataLoading}<small>Finding title and artist…</small>{:else if detectedMusicLink}<small class="music-link-detected"><CheckIcon size={13} weight="light" /> {detectedMusicLink.platformLabel} detected</small>{:else if musicForm.link.trim()}<small>Saved as an external link without a player.</small>{/if}{#if musicLinkError}<small class="music-link-error">{musicLinkError}</small>{/if}</label>
         <label><span>Type</span><select bind:value={musicForm.type}><option value="entrance">Entrance</option><option value="first-dance">First dance</option><option value="parent-dance">Parent dance</option><option value="cake-cutting">Cake cutting</option><option value="party">Party</option><option value="reception">Reception</option><option value="other">Other</option></select></label>
       </form>
       <div class="table-modal-footer"><button class="dashboard-primary table-modal-save" type="submit" form="music-table-form" disabled={musicSaving}>{musicSaving ? 'Saving…' : 'Save'}</button></div>
@@ -2676,7 +2746,7 @@
 {#if showMessageForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal table-edit-modal message-compose-modal" role="dialog" aria-modal="true" aria-labelledby="message-form-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="message-form-heading">{editingMessageId ? `Edit ${messageForm.direction === 'sent' ? 'sent' : 'received'} message` : 'Send message'}</h2><p>{messageForm.direction === 'sent' ? 'Choose a guest or enter contact details, then select how to reach them.' : 'Edit the website message and its read status.'}</p>
       <form id="message-table-form" onsubmit={saveMessageEdit}>
         {#if messageForm.direction === 'sent'}
@@ -2684,9 +2754,9 @@
           {#if !editingMessageId}
             <div class="message-recipient-field">
               <span>Recipients</span>
-              <button class="message-recipient-open" type="button" onclick={openMessageRecipientPicker}><span><strong>{messageForm.recipientIds.length ? `${messageForm.recipientIds.length} ${messageForm.recipientIds.length === 1 ? 'guest' : 'guests'} selected` : 'Choose guests'}</strong><small>Search and select from your guest list</small></span><b aria-hidden="true">›</b></button>
-              {#if messageForm.recipientIds.length}<div class="message-recipient-chips">{#each data.guests.filter((guest) => messageForm.recipientIds.includes(guest.id)) as guest}<span>{guest.name}<button type="button" onclick={() => toggleMessageRecipient(guest.id)} aria-label={`Remove ${guest.name}`}>×</button></span>{/each}</div>{/if}
-              {#if messageForm.manualRecipients.length}<div class="message-manual-recipient-list">{#each messageForm.manualRecipients as recipient, index (recipient.id)}<div class="message-manual-recipient"><header><strong>Manual contact {index + 1}</strong><button type="button" onclick={() => removeManualMessageRecipient(recipient.id)} aria-label={`Remove manual contact ${index + 1}`}>×</button></header><label><span>Name *</span><input value={recipient.name} oninput={(event) => updateManualMessageRecipient(recipient.id, { name: event.currentTarget.value })} required placeholder="Full name" /></label>{#if messageForm.channel === 'email'}<label><span>Email address *</span><input value={recipient.email} oninput={(event) => updateManualMessageRecipient(recipient.id, { email: event.currentTarget.value })} type="email" required placeholder="guest@example.com" /></label>{:else}<label><span>Phone number *</span><input value={recipient.phone} oninput={(event) => updateManualMessageRecipient(recipient.id, { phone: event.currentTarget.value })} type="tel" required placeholder="Phone number with country code" /></label>{/if}</div>{/each}</div>{/if}
+              <button class="message-recipient-open" type="button" onclick={openMessageRecipientPicker}><span><strong>{messageForm.recipientIds.length ? `${messageForm.recipientIds.length} ${messageForm.recipientIds.length === 1 ? 'guest' : 'guests'} selected` : 'Choose guests'}</strong><small>Search and select from your guest list</small></span><b aria-hidden="true"><CaretRightIcon size={16} weight="light" /></b></button>
+              {#if messageForm.recipientIds.length}<div class="message-recipient-chips">{#each data.guests.filter((guest) => messageForm.recipientIds.includes(guest.id)) as guest}<span>{guest.name}<button type="button" onclick={() => toggleMessageRecipient(guest.id)} aria-label={`Remove ${guest.name}`}><XIcon size={18} weight="light" /></button></span>{/each}</div>{/if}
+              {#if messageForm.manualRecipients.length}<div class="message-manual-recipient-list">{#each messageForm.manualRecipients as recipient, index (recipient.id)}<div class="message-manual-recipient"><header><strong>Manual contact {index + 1}</strong><button type="button" onclick={() => removeManualMessageRecipient(recipient.id)} aria-label={`Remove manual contact ${index + 1}`}><XIcon size={18} weight="light" /></button></header><label><span>Name *</span><input value={recipient.name} oninput={(event) => updateManualMessageRecipient(recipient.id, { name: event.currentTarget.value })} required placeholder="Full name" /></label>{#if messageForm.channel === 'email'}<label><span>Email address *</span><input value={recipient.email} oninput={(event) => updateManualMessageRecipient(recipient.id, { email: event.currentTarget.value })} type="email" required placeholder="guest@example.com" /></label>{:else}<label><span>Phone number *</span><input value={recipient.phone} oninput={(event) => updateManualMessageRecipient(recipient.id, { phone: event.currentTarget.value })} type="tel" required placeholder="Phone number with country code" /></label>{/if}</div>{/each}</div>{/if}
               <button class="message-manual-contact-toggle" type="button" onclick={addManualMessageRecipient}>+ Add contact manually</button>
             </div>
           {/if}
@@ -2715,18 +2785,18 @@
 {#if messageRecipientPickerOpen}
   <div class="dashboard-modal-backdrop message-recipient-picker-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && (messageRecipientPickerOpen = false)}>
     <div class="dashboard-modal seat-picker-dialog message-recipient-dialog" role="dialog" aria-modal="true" aria-labelledby="message-recipient-heading">
-      <button class="dashboard-modal-close" type="button" onclick={() => (messageRecipientPickerOpen = false)} aria-label="Close recipient picker">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={() => (messageRecipientPickerOpen = false)} aria-label="Close recipient picker"><XIcon size={18} weight="light" /></button>
       <span>Send message</span>
       <h2 id="message-recipient-heading">Choose guests</h2>
       <p>Select as many recipients as you need.</p>
-      <label class="seat-picker-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={messageRecipientSearch} type="search" placeholder="Search guests or contact details" aria-label="Search message recipients" /><span>{messageRecipientResults.length}</span></label>
+      <label class="seat-picker-search"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={messageRecipientSearch} type="search" placeholder="Search guests or contact details" aria-label="Search message recipients" /><span>{messageRecipientResults.length}</span></label>
       <div class="message-recipient-picker-toolbar"><span>{messageForm.recipientIds.length} selected</span><button type="button" onclick={selectAllMessageRecipientResults}>{messageRecipientResults.length > 0 && messageRecipientResults.every((guest) => messageForm.recipientIds.includes(guest.id)) ? 'Clear results' : 'Select all results'}</button></div>
       <div class="seat-picker-list message-recipient-results">
         {#each messageRecipientResults as guest (guest.id)}
           <button class:current={messageForm.recipientIds.includes(guest.id)} type="button" aria-pressed={messageForm.recipientIds.includes(guest.id)} onclick={() => toggleMessageRecipient(guest.id)}>
             <i class={avatarTone(guest.id || guest.name)}>{guest.name.slice(0, 1)}</i>
             <span><strong>{guest.name}</strong><small>{messageForm.channel === 'email' ? (guest.email || 'No email address') : (guest.phone || 'No phone number')}</small></span>
-            <b>{messageForm.recipientIds.includes(guest.id) ? '✓' : ''}</b>
+            <b>{#if messageForm.recipientIds.includes(guest.id)}<CheckIcon size={13} weight="light" />{/if}</b>
           </button>
         {:else}
           <p class="seat-picker-empty">No guests match your search.</p>
@@ -2740,7 +2810,7 @@
 {#if showVendorForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal table-edit-modal table-edit-modal--wide" role="dialog" aria-modal="true" aria-labelledby="vendor-form-heading">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <h2 id="vendor-form-heading">{editingVendorId ? 'Edit vendor' : 'Add vendor'}</h2><p>Keep supplier, contact, budget, booking status, and notes together.</p>
       <form id="vendor-table-form" onsubmit={addVendor}>
         <div class="dashboard-form-row"><label><span>Vendor or company *</span><input bind:value={vendorForm.name} required placeholder="Company name" /></label><label><span>Category</span><select bind:value={vendorForm.category}><option>Venue</option><option>Catering</option><option>Photography</option><option>Videography</option><option>Flowers</option><option>Music / DJ</option><option>Decor</option><option>Transport</option><option>Entertainment</option><option>Beauty</option><option>Stationery</option><option>Other</option></select></label></div>
@@ -2794,13 +2864,13 @@
 {#if openSeatPicker}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && (openSeatPicker = null)}>
     <div class="dashboard-modal seat-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="seat-picker-heading">
-      <button class="dashboard-modal-close" type="button" onclick={() => (openSeatPicker = null)} aria-label="Close guest picker">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={() => (openSeatPicker = null)} aria-label="Close guest picker"><XIcon size={18} weight="light" /></button>
       <span>{openSeatPicker.tableName} · Chair {openSeatPicker.seatIndex + 1}</span>
       <h2 id="seat-picker-heading">Choose a guest</h2>
       <p>Select an unassigned attending guest to add them to this table.</p>
-      <label class="seat-picker-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><input bind:value={seatGuestSearch} type="search" placeholder="Search unassigned guests" aria-label="Search unassigned attending guests" /><span>{data.guests.filter((guest) => guest.status === 'attending' && !guest.tableId && `${guest.name} ${guest.email} ${guest.phone}`.toLowerCase().includes(seatGuestSearch.toLowerCase())).length}</span></label>
+      <label class="seat-picker-search"><MagnifyingGlassIcon size={17} weight="light" aria-hidden="true" /><input bind:value={seatGuestSearch} type="search" placeholder="Search unassigned guests" aria-label="Search unassigned attending guests" /><span>{data.guests.filter((guest) => guest.status === 'attending' && !guest.tableId && `${guest.name} ${guest.email} ${guest.phone}`.toLowerCase().includes(seatGuestSearch.toLowerCase())).length}</span></label>
       {#if openSeatPicker.guest}
-        <button class="seat-picker-clear" type="button" onclick={clearSelectedSeat}><span aria-hidden="true">×</span><span><strong>Leave chair empty</strong><small>Unassign {openSeatPicker.guest.name} from this table</small></span></button>
+        <button class="seat-picker-clear" type="button" onclick={clearSelectedSeat}><span aria-hidden="true"><XIcon size={17} weight="light" /></span><span><strong>Leave chair empty</strong><small>Unassign {openSeatPicker.guest.name} from this table</small></span></button>
       {/if}
       <div class="seat-picker-list">
         {#each data.guests.filter((guest) => guest.status === 'attending' && !guest.tableId && `${guest.name} ${guest.email} ${guest.phone}`.toLowerCase().includes(seatGuestSearch.toLowerCase())) as guest (guest.id)}
@@ -2820,25 +2890,10 @@
 {#if showTableForm}
   <div class="dashboard-modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && closeForms()}>
     <div class="dashboard-modal" role="dialog" aria-modal="true" aria-label="Add table">
-      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close">×</button>
+      <button class="dashboard-modal-close" type="button" onclick={closeForms} aria-label="Close"><XIcon size={18} weight="light" /></button>
       <span>Table plan</span><h2>Add another table</h2><p>You can arrange guests as soon as it is added.</p>
       <form onsubmit={addTable}><label><span>Number of seats</span><input bind:value={tableForm.capacity} type="number" min="2" max="20" required /></label><button class="dashboard-primary" type="submit">Add table</button></form>
     </div>
   </div>
 {/if}
 
-<style>
-  .dashboard-event-switcher > strong {
-    display: block;
-    overflow-wrap: anywhere;
-  }
-
-  .dashboard-event-switcher select {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px;
-    border: 1px solid var(--dash-line);
-    border-radius: 8px;
-    background: var(--paper);
-  }
-</style>

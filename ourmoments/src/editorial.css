@@ -19,8 +19,8 @@
   --muted: #625f59;
   --line: rgba(11, 11, 11, 0.18);
   --line-strong: rgba(11, 11, 11, 0.42);
-  --terracotta: #751d24;
-  --terracotta-deep: #751d24;
+  --terracotta: #3f5266;
+  --terracotta-deep: #3f5266;
   --apricot: #d8c4b6;
   --sage: #7b8173;
   --butter: #c6a963;
@@ -47,8 +47,8 @@ body {
 }
 
 ::selection {
-  color: #68151d;
-  background: var(--terracotta-deep);
+    color: #f3eded;
+    background: #2d5c83;
 }
 
 :focus-visible {

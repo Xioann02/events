@@ -223,7 +223,7 @@
     width: 28px;
     height: 28px;
     border: 2px solid rgba(11, 11, 11, 0.16);
-    border-top-color: #751d24;
+    border-top-color: #3f5266;
     border-radius: 50%;
     animation: spin 700ms linear infinite;
   }

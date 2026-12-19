@@ -7,7 +7,7 @@ export const demoMessage = {
 }
 
 export function createShowcaseSite() {
-  const draft = createDraft('wedding', 'noir')
+  const draft = createDraft('wedding', 'monument')
   draft.title = 'Alex & Jamie'
   draft.date = '2027-09-18'
   draft.rsvpBody = 'Try an RSVP with a made-up name, then check the host dashboard.'
