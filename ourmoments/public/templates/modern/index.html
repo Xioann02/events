@@ -11,6 +11,70 @@
     <title>Andreas × Eleni — 19.09.2026</title>
     <script type="module" crossorigin src="/templates/modern/assets/index-CBO61AbO.js"></script>
     <link rel="stylesheet" crossorigin href="/templates/modern/assets/index-pCdgOcjS.css">
+    <link rel="stylesheet" href="/templates/shared/photo-framing.css" />
+    <style>
+      .hero-section {
+        display: grid;
+        width: 100%;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 24px;
+        margin: 0;
+        padding: 116px clamp(16px, 2.4vw, 36px) 28px;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .hero-heading,
+      .countdown-block {
+        width: min(1280px, 100%);
+        margin-inline: auto;
+      }
+
+      .hero-heading h1 span {
+        display: inline-block;
+        max-width: 100%;
+        margin-left: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .hero-heading h1 i {
+        display: inline-grid;
+        margin: 0 .45em;
+        vertical-align: middle;
+      }
+
+      .hero-photo {
+        width: 100%;
+        min-height: 0;
+        grid-column: 1;
+        grid-row: 2;
+        aspect-ratio: 2.2 / 1;
+        border-radius: 0;
+      }
+
+      .hero-section .hero-photo img {
+        object-position: right center;
+      }
+
+      .countdown-block {
+        grid-row: 3;
+      }
+
+      @media (max-width: 900px) {
+        .hero-section { gap: 20px; padding-block: 94px 20px; }
+        .hero-heading { padding: 0 0 12px; }
+        .hero-heading h1 { font-size: clamp(3.2rem, 10vw, 6rem); }
+        .hero-heading h1 span:last-of-type { margin-left: 0; }
+        .hero-photo { aspect-ratio: 1.65 / 1; }
+      }
+
+      @media (max-width: 600px) {
+        .hero-section { padding-block: 84px 20px; }
+        .hero-photo { aspect-ratio: 4 / 3; }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>

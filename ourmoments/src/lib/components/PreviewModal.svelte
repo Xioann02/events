@@ -3,7 +3,7 @@
   import { getTemplate } from '../catalog.js'
   import PreviewFrame from './PreviewFrame.svelte'
 
-  let { draft, onClose, onCustomize } = $props()
+  let { draft, onUseDesign, onClose } = $props()
   let closeButton
   let dialog
   let mode = $state('desktop')
@@ -13,6 +13,7 @@
     const returnFocusTo = document.activeElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    if (window.matchMedia('(max-width: 760px)').matches) mode = 'mobile'
     closeButton?.focus()
     return () => {
       document.body.style.overflow = previousOverflow
@@ -24,7 +25,7 @@
     if (event.key === 'Escape') onClose()
     if (event.key !== 'Tab') return
 
-    const focusable = [...dialog.querySelectorAll('button:not(:disabled), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    const focusable = [...dialog.querySelectorAll('button:not(:disabled), iframe')]
     if (focusable.length === 0) return
     const first = focusable[0]
     const last = focusable.at(-1)
@@ -44,26 +45,19 @@
 <div class="modal-backdrop" role="presentation" onclick={(event) => event.target === event.currentTarget && onClose()}>
   <div class="preview-modal" role="dialog" aria-modal="true" aria-label={`${template.name} preview`} bind:this={dialog}>
     <header class="preview-modal__header">
+      <div class="preview-modal__switch" role="group" aria-label="Preview size">
+        <button type="button" aria-pressed={mode === 'desktop'} onclick={() => (mode = 'desktop')}>Web</button>
+        <button type="button" aria-pressed={mode === 'mobile'} onclick={() => (mode = 'mobile')}>Mobile</button>
+      </div>
       <div class="preview-modal__actions">
-        <div class="device-toggle" aria-label="Preview size">
-          <button class:active={mode === 'desktop'} type="button" onclick={() => (mode = 'desktop')} aria-label="Desktop preview">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M9 21h6m-3-4v4" /></svg>
-          </button>
-          <button class:active={mode === 'mobile'} type="button" onclick={() => (mode = 'mobile')} aria-label="Mobile preview">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M10 5h4m-2 13.5v.5" /></svg>
-          </button>
-        </div>
+        <button class="button button--dark preview-modal__use-design" type="button" onclick={() => onUseDesign(draft.templateId)}>Use this design</button>
         <button class="modal-close" type="button" onclick={onClose} bind:this={closeButton} aria-label="Close preview">×</button>
       </div>
     </header>
 
     <div class="preview-modal__stage">
-      <PreviewFrame {draft} {mode} showChrome={false} />
+      <PreviewFrame {draft} {mode} showChrome={false} fill />
     </div>
 
-    <footer class="preview-modal__footer">
-      <p><strong>{template.name}</strong><span>{template.personality}</span></p>
-      <button class="button button--dark" type="button" onclick={onCustomize}>Use this design <span aria-hidden="true">→</span></button>
-    </footer>
   </div>
 </div>

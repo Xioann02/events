@@ -29,7 +29,6 @@
       <div class="confetti confetti--one" aria-hidden="true"></div>
       <div class="confetti confetti--two" aria-hidden="true"></div>
       <div class="confetti confetti--three" aria-hidden="true"></div>
-      <div class="floating-rings" aria-hidden="true"><i></i><i></i></div>
 
       <div class="envelope-stage">
         <div class="envelope-back" aria-hidden="true"></div>

@@ -223,6 +223,7 @@ function patchGeneratedMarks(document, draft) {
   style.textContent = `
     .invitation-card::before { content: ${JSON.stringify(compactMark)} !important; }
     .invitation-copy::before { content: ${JSON.stringify(mark)} !important; }
+    .slideshow-frame img[src=${JSON.stringify(modernCoupleSample)}] { object-position: 76% center; }
   `
 }
 

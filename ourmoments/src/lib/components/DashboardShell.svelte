@@ -10,7 +10,7 @@
   import LogoMark from './LogoMark.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
 
-  let { account, site, data = $bindable(), onHome, onEditWebsite, onNotify } = $props()
+  let { account, site, data = $bindable(), onHome, onEditWebsite, onNotify, onViewDemoWebsite } = $props()
 
   const navGroups = [
     { label: 'Home', items: [
@@ -28,7 +28,7 @@
       { id: 'music', label: 'Music', glyph: '♪' },
       { id: 'photos', label: 'Photos', glyph: '▧' },
     ] },
-    { label: 'Website and sharing', items: [
+    { label: 'Website and sharing', requiresPublishedWebsite: true, items: [
       { id: 'website', label: 'Website', glyph: '↗' },
       { id: 'qr', label: 'QR code', glyph: '⌗' },
     ] },
@@ -2006,7 +2006,7 @@
 <div class="dashboard-page">
   <aside class:open={mobileNavOpen} class="dashboard-sidebar">
     <div class="dashboard-brand-row">
-      <button class="dashboard-brand" type="button" onclick={onHome} aria-label="Go to ourmoments.io home">
+      <button class="dashboard-brand" type="button" onclick={onHome} aria-label={onViewDemoWebsite ? 'Show the guest website' : 'Go to ourmoments.io home'}>
         <LogoMark />
         <span>ourmoments<span>.io</span></span>
       </button>
@@ -2023,7 +2023,7 @@
     </div>
 
     <nav class="dashboard-nav" aria-label="Dashboard navigation">
-      {#each navGroups as group}
+      {#each navGroups.filter((group) => !onViewDemoWebsite || !group.requiresPublishedWebsite) as group}
         <div class="dashboard-nav-group" role="group" aria-label={group.label}>
           {#each group.items as item}
             <button class:active={active === item.id} type="button" onclick={() => navigate(item.id)}>
@@ -2050,13 +2050,17 @@
     <header class="dashboard-topbar">
       <button class="dashboard-menu" type="button" onclick={() => (mobileNavOpen = true)} aria-label="Open navigation">☰</button>
       <div class="dashboard-topbar__event">
-        <span>{data.published ? 'Website live' : 'Draft'}</span>
+        <span>{onViewDemoWebsite ? 'Sample event' : data.published ? 'Website live' : 'Draft'}</span>
         <i></i>
         <p>{site.date ? formatEventDate(site.date) : 'Date to be confirmed'}</p>
       </div>
       <div class="dashboard-topbar__actions">
-        <a href={data.siteUrl} target="_blank" rel="noreferrer">View website <span aria-hidden="true">↗</span></a>
-        <button type="button" onclick={goToWebsiteEditor}>Edit website</button>
+        {#if onViewDemoWebsite}
+          <button type="button" onclick={onViewDemoWebsite}>View guest website</button>
+        {:else}
+          <a href={data.siteUrl} target="_blank" rel="noreferrer">View website <span aria-hidden="true">↗</span></a>
+          <button type="button" onclick={goToWebsiteEditor}>Edit website</button>
+        {/if}
       </div>
     </header>
 
@@ -2109,16 +2113,22 @@
               <div>
                 <button type="button" onclick={() => { navigate('guests'); openGuestRow() }}><i>+</i><span><strong>Add a guest</strong><small>Grow your guest list</small></span><b>→</b></button>
                 <button type="button" onclick={() => navigate('photos')}><i>▧</i><span><strong>Review photos</strong><small>{data.photos.filter((photo) => photo.status === 'pending').length} waiting</small></span><b>→</b></button>
-                <button type="button" onclick={() => navigate('qr')}><i>⌗</i><span><strong>Get QR code</strong><small>Print or share it</small></span><b>→</b></button>
+                {#if !onViewDemoWebsite}
+                  <button type="button" onclick={() => navigate('qr')}><i>⌗</i><span><strong>Get QR code</strong><small>Print or share it</small></span><b>→</b></button>
+                {/if}
               </div>
             </section>
 
             <section class="dashboard-panel dashboard-site-card">
-              <span class="dashboard-site-card__status"><i></i> Live</span>
+              <span class="dashboard-site-card__status"><i></i> {onViewDemoWebsite ? 'Sample website' : 'Live'}</span>
               <p>{template.name}</p>
               <h2>{data.eventName}</h2>
-              <small>{data.siteUrl.replace('https://', '')}</small>
-              <div><button type="button" onclick={goToWebsiteEditor}>Edit website</button><a href={data.siteUrl} target="_blank" rel="noreferrer" aria-label="Open website">↗</a></div>
+              {#if onViewDemoWebsite}
+                <div><button type="button" onclick={onViewDemoWebsite}>View guest website</button></div>
+              {:else}
+                <small>{data.siteUrl.replace('https://', '')}</small>
+                <div><button type="button" onclick={goToWebsiteEditor}>Edit website</button><a href={data.siteUrl} target="_blank" rel="noreferrer" aria-label="Open website">↗</a></div>
+              {/if}
             </section>
           </div>
         </section>

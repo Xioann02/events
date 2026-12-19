@@ -299,7 +299,7 @@
 {/if}
 
 {#if previewDraft}
-  <PreviewModal draft={previewDraft} onClose={() => (previewDraft = null)} onCustomize={() => openEditor(previewDraft.templateId)} />
+  <PreviewModal draft={previewDraft} onUseDesign={openEditor} onClose={() => (previewDraft = null)} />
 {/if}
 
 {#if cartOpen}

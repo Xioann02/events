@@ -2,21 +2,19 @@
 .hero-section {
   position: relative;
   display: grid;
-  width: min(1680px, calc(100% - 24px));
-  min-height: calc(100svh - 24px);
-  grid-template-columns: minmax(380px, 5fr) minmax(520px, 7fr);
-  grid-template-rows: 1fr auto;
-  gap: 24px 48px;
-  margin: 12px auto;
-  padding: 116px 28px 28px 48px;
-  border: 1px solid rgba(29, 29, 27, 0.1);
-  border-radius: var(--radius-xl);
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 116px clamp(16px, 2.4vw, 36px) 28px;
   background:
     radial-gradient(circle at 12% 16%, rgba(215, 221, 212, 0.42), transparent 27%),
     var(--surface);
 }
 
 .hero-heading {
+  width: min(1280px, 100%);
+  margin-inline: auto;
   grid-column: 1;
   grid-row: 1;
   align-self: end;
@@ -33,14 +31,17 @@
 }
 
 .hero-heading h1 span {
-  display: block;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .hero-heading h1 i {
-  display: grid;
+  display: inline-grid;
   width: clamp(2rem, 2.7vw, 2.65rem);
   height: clamp(2rem, 2.7vw, 2.65rem);
-  margin: 24px 0 22px 6px;
+  margin: 0 .45em;
+  vertical-align: middle;
   border-radius: 50%;
   color: var(--surface);
   background: var(--ink);
@@ -82,11 +83,11 @@
 
 .hero-photo {
   position: relative;
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  min-height: calc(100svh - 168px);
+  grid-column: 1;
+  grid-row: 2;
+  width: 100%;
+  aspect-ratio: 2.2 / 1;
   overflow: hidden;
-  border-radius: var(--radius-lg);
   background: #c7c7c2;
 }
 
@@ -104,7 +105,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 54% center;
+  object-position: right center;
   filter: contrast(1.08) brightness(0.98);
   transition: transform 1.1s var(--ease);
 }
@@ -132,10 +133,11 @@
 .countdown-block {
   display: grid;
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
+  width: min(1280px, 100%);
   grid-template-columns: 1fr;
   align-self: end;
-  margin: 0;
+  margin: 0 auto;
   padding: 28px 30px 30px;
   border: 1px solid rgba(235, 233, 226, 0.1);
   border-radius: var(--radius-lg);

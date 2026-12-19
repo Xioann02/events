@@ -1,10 +1,4 @@
 @media (max-width: 1180px) {
-  .hero-section {
-    grid-template-columns: minmax(330px, 5fr) minmax(440px, 7fr);
-    gap: 20px 30px;
-    padding-left: 32px;
-  }
-
   .hero-heading h1 {
     font-size: clamp(4.2rem, 7.7vw, 7rem);
   }
@@ -32,28 +26,17 @@
   }
 
   .hero-section {
-    display: flex;
-    min-height: auto;
-    flex-direction: column;
     gap: 20px;
-    padding: 94px 20px 20px;
+    padding-block: 94px 20px;
   }
 
   .hero-heading {
     align-self: stretch;
-    padding: 28px 8px 30px;
+    padding-bottom: 12px;
   }
 
   .hero-heading h1 {
-    font-size: clamp(5rem, 15vw, 8.5rem);
-  }
-
-  .hero-heading h1 i {
-    margin: 20px 0 18px clamp(14px, 4vw, 32px);
-  }
-
-  .hero-heading h1 span:last-of-type {
-    margin-left: clamp(42px, 12vw, 100px);
+    font-size: clamp(3.2rem, 10vw, 6rem);
   }
 
   .hero-date {
@@ -62,17 +45,7 @@
   }
 
   .hero-photo {
-    width: 100%;
-    min-height: 0;
-    aspect-ratio: 4 / 5;
-  }
-
-  .hero-photo img {
-    object-position: 92% center;
-  }
-
-  .countdown-block {
-    width: 100%;
+    aspect-ratio: 1.65 / 1;
   }
 
   .invitation-copy {
@@ -160,22 +133,7 @@
   }
 
   .hero-section {
-    width: calc(100% - 12px);
-    margin: 6px auto;
-    padding: 84px 10px 10px;
-  }
-
-  .hero-heading {
-    padding: 30px 8px 24px;
-  }
-
-  .hero-heading h1 {
-    font-size: clamp(4.2rem, 20vw, 6rem);
-    letter-spacing: -0.075em;
-  }
-
-  .hero-heading h1 span:last-of-type {
-    margin-left: clamp(32px, 11vw, 60px);
+    padding-block: 84px 20px;
   }
 
   .hero-date {
@@ -185,7 +143,7 @@
   }
 
   .hero-photo {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
   }
 
   .countdown-block {

@@ -2,10 +2,9 @@
   import { getOccasion, templates } from '../catalog.js'
   import LogoMark from './LogoMark.svelte'
   import ExactTemplateFrame from './ExactTemplateFrame.svelte'
-  import HeroFeatureScene from './HeroFeatureScene.svelte'
+  import HeroShowcase from './HeroShowcase.svelte'
   import PlansPage from './PlansPage.svelte'
   import ContactModal from './ContactModal.svelte'
-  import DemoModal from './DemoModal.svelte'
 
   const websiteFeatures = [
     { title: 'Event information', detail: 'Keep every date, time and venue detail together.' },
@@ -40,12 +39,11 @@
   let selectedOccasion = $derived(getOccasion(selectedOccasionId))
   let templateTrack
   let contactOpen = $state(false)
-  let demoOpen = $state(false)
-  const websiteDemoVideoUrl = ''
-  const dashboardDemoVideoUrl = ''
 
   function scrollToTemplates() {
-    document.getElementById('templates')?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById('templates')?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
   }
 
   function scrollTemplates(direction) {
@@ -68,7 +66,7 @@
 
   <nav class="desktop-nav" aria-label="Main navigation">
     <a href="#templates">Templates</a>
-    <a href="#demo" onclick={(event) => { event.preventDefault(); demoOpen = true }}>Demo</a>
+    <a href="#product-preview">Demo</a>
     <a href="#plans">Plans</a>
   </nav>
 
@@ -78,26 +76,25 @@
 </header>
 
 <main id="main-content">
-  <section class="home-hero" id="top">
-    <div class="hero-copy">
-      <p class="hero-overline"><span></span> Your event, beautifully together</p>
-      <h1><span>Every detail,</span><br /><em>in one place</em></h1>
+  <section class="home-hero" id="top" aria-labelledby="home-hero-title">
+    <div class="hero-intro">
+      <div>
+        <p class="overline"><span></span> Digital invitations &amp; event planning</p>
+        <h1 id="home-hero-title">Your event website.<br /><em>Your planning space.</em></h1>
+      </div>
       <div class="hero-support">
         <p class="hero-lede">
-          Your invitation, event details, and guest planning in one thoughtful place.
+          Share one link with your invitation, schedule, and RSVP. Keep replies, guest lists, and seating in your private dashboard.
         </p>
         <div class="hero-actions">
           <button class="button button--dark button--large" type="button" onclick={scrollToTemplates}>
-            Explore templates
+            Explore templates <span aria-hidden="true">→</span>
           </button>
         </div>
       </div>
     </div>
 
-    <div class="hero-art">
-      <HeroFeatureScene />
-    </div>
-
+    <HeroShowcase />
   </section>
 
   <section class="feature-section feature-section--website" id="website-includes" aria-labelledby="website-includes-heading">
@@ -187,7 +184,7 @@
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <div>
                   <h3>{template.name}</h3>
-                  <p>{template.personality}</p>
+                  <p>{template.featuredOccasionId ? previewOccasion.label : template.personality}</p>
                 </div>
               </div>
               <p class="template-description">{template.description}</p>
@@ -210,7 +207,7 @@
         <h2 id="how-heading">From idea to invite<br />in three easy steps.</h2>
         <p>Create your invitation, share it with your guests, then choose the plan that fits your event.</p>
         <button class="button button--dark" type="button" onclick={scrollToTemplates}>
-          Create your invitation <span aria-hidden="true">↗</span>
+          Create your invitation
         </button>
       </div>
 
@@ -218,17 +215,14 @@
         <li>
           <span>01</span>
           <div><strong>Create your invitation</strong><p>Choose a design, add your event details, and see your invitation take shape.</p></div>
-          <i aria-hidden="true">✦</i>
         </li>
         <li>
           <span>02</span>
           <div><strong>Share</strong><p>Send your guests one simple link to your invitation and all the important event details.</p></div>
-          <i aria-hidden="true">⌁</i>
         </li>
         <li>
           <span>03</span>
           <div><strong>Start planning your event</strong><p>Track RSVPs, organize your guest list, and arrange seating—all in one place.</p></div>
-          <i aria-hidden="true">↗</i>
         </li>
       </ol>
     </div>
@@ -253,8 +247,7 @@
     <span>ourmoments<span>.io</span></span>
   </div>
   <p>Beautifully simple invitations for the days worth remembering.</p>
-  <div class="footer-links"><a href="#templates">Templates</a><a href="#demo" onclick={(event) => { event.preventDefault(); demoOpen = true }}>Demo</a><a href="#plans">Plans</a><button type="button" onclick={() => (contactOpen = true)}>CONTACT</button><span>© 2026</span></div>
+  <div class="footer-links"><a href="#templates">Templates</a><a href="#product-preview">Demo</a><a href="#plans">Plans</a><button type="button" onclick={() => (contactOpen = true)}>CONTACT</button><span>© 2026</span></div>
 </footer>
 
 {#if contactOpen}<ContactModal onClose={() => (contactOpen = false)} />{/if}
-{#if demoOpen}<DemoModal websiteVideoUrl={websiteDemoVideoUrl} dashboardVideoUrl={dashboardDemoVideoUrl} onClose={() => (demoOpen = false)} />{/if}

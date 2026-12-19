@@ -344,7 +344,7 @@
   border-radius: 7px;
   filter: grayscale(1) sepia(0.035) contrast(1.04);
   object-fit: cover;
-  object-position: 67% center;
+  object-position: 76% center;
 }
 
 .hero-photo figcaption {

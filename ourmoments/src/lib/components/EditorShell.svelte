@@ -222,11 +222,7 @@
 
   <main class="editor-workspace">
     <aside class:mobile-hidden={mobilePane !== 'edit'} class="editor-panel" aria-label="Invitation editor">
-      <div class="editor-panel__intro">
-        <span class="editor-step">Your invitation</span>
-        <h1>Make it yours.</h1>
-        <p>We have kept this simple: add the details that matter and remove anything you do not need.</p>
-      </div>
+    
 
       <div class="editor-groups">
         <details class="editor-group" open>
@@ -552,13 +548,6 @@
     </aside>
 
     <section class:mobile-hidden={mobilePane !== 'preview'} class="preview-workspace" aria-label="Live invitation preview">
-      <div class="preview-workspace__header">
-        <div>
-          <span>Live result</span>
-          <p>{template.name} · {occasion.label}</p>
-        </div>
-        <p class="preview-help"><span aria-hidden="true">↯</span> Changes appear here instantly</p>
-      </div>
       <div class="preview-stage">
         <PreviewFrame {draft} mode={previewMode} onCoverPositionChange={saveCoverPosition} />
       </div>

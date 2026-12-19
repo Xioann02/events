@@ -1,4 +1,34 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#123b68"/><meta name="description" content="A crisp modern invitation for every kind of event."/><link rel="icon" type="image/svg+xml" href="/templates/cobalt/favicon.svg"/><link rel="stylesheet" href="/templates/shared/clean-shell.css"/><title>Cobalt Edit — Celebration invitation</title><style>
 :root{--ink:#122235;--surface:#f8fafc;--soft:#dce9f3;--accent:#2868a9;--accent2:#89acd0;--line:rgba(18,59,104,.24);--heading:Arial,Helvetica,sans-serif;--hero-color:#f8fafc;--hero-bg:#123b68;--hero-accent:#b9d5ec;--hero-name-2:#f8fafc;--visual-bg:#2868a9;--section-bg:#123b68;--section-muted:#b9d5ec;--section-line:rgba(220,233,243,.32);--rsvp-bg:#dce9f3;--gallery-bg:#eef4f8;--footer-bg:#0d2d4f}
 .display{font-weight:800;letter-spacing:-.075em;text-transform:uppercase}.luxury-brand>span{font-family:Arial,sans-serif;font-weight:800;letter-spacing:-.07em}.luxury-brand>span i{font-style:normal}.hero{position:relative}.hero:after{position:absolute;right:calc(50% - 45px);bottom:0;width:90px;height:90px;background:#b9d5ec;content:'';clip-path:polygon(50% 0,100% 100%,0 100%)}#couple-names{font-family:Arial,sans-serif;font-weight:800;text-transform:uppercase}#couple-names i{font-family:Georgia,serif;font-weight:400}.hero-photo{clip-path:polygon(0 0,100% 8%,93% 100%,7% 93%)}.hero-photo figcaption{right:0;bottom:0}.hero-photo__number{top:14px;left:14px}.parents-block{border-left:7px solid var(--accent)}.timeline-marker{border-radius:0}.rsvp-form{box-shadow:12px 12px 0 #89acd0}.slideshow-frame img{filter:saturate(.72) contrast(1.03)}
+
+      .hero-grid { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+      .hero-copy { min-width: 0; }
+      .hero-visual { padding: 120px max(24px, calc((100vw - 1220px) / 2)) 56px 20px; }
+      .hero-photo { width: min(590px, 100%); height: clamp(590px, 54vw, 730px); }
+      #couple-names {
+        font-size: clamp(3.55rem, 8vw, 8.6rem);
+        line-height: .96;
+        letter-spacing: -.037em;
+        word-spacing: .07em;
+        overflow-wrap: anywhere;
+      }
+      #couple-names:has(> i[hidden]) {
+        font-size: clamp(2.45rem, 4.65vw, 5.15rem);
+        line-height: 1.02;
+        text-wrap: balance;
+      }
+
+      @media (max-width: 840px) {
+        .hero-grid { grid-template-columns: minmax(0, 1fr); }
+        .hero-visual { padding: 48px 25px 65px; }
+        .hero-photo { height: min(635px, 112vw); }
+        #couple-names:has(> i[hidden]) { font-size: clamp(2.35rem, 8.2vw, 4.85rem); }
+      }
+
+      @media (max-width: 560px) {
+        .hero-copy { min-height: 0; padding-bottom: 48px; }
+        .hero-visual { padding: 38px 15px 52px; }
+        .hero-photo { height: clamp(440px, 125vw, 550px); }
+      }
 </style></head><body data-theme="cobalt"><script type="module" src="/templates/shared/clean-shell.js"></script></body></html>

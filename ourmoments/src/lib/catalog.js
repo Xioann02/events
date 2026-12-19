@@ -517,6 +517,15 @@ export const templates = [
     palette: ['#f2ede5', '#2d2925', '#c99a77'],
   },
   {
+    id: 'party',
+    name: 'Party Mode',
+    personality: 'Bright & modern',
+    description: 'Bold party type, sunny yellow and lavender, and a birthday photo with one little spark.',
+    price: 39,
+    palette: ['#282138', '#ff725b', '#ffe582', '#e8e1ff', '#fff9f3'],
+    featuredOccasionId: 'birthday',
+  },
+  {
     id: 'modern',
     name: 'Studio No. 4',
     personality: 'Bold & minimal',
@@ -525,20 +534,22 @@ export const templates = [
     palette: ['#e8eadf', '#1e201d', '#f4f1ea'],
   },
   {
+    id: 'strawberry',
+    name: 'Strawberry Social',
+    personality: 'Sweet & playful',
+    description: 'Strawberry pink, a dotted backdrop and an arched photo frame with a tiny heart.',
+    price: 39,
+    palette: ['#fff8f8', '#f8d6e1', '#ec9eb9', '#9c2858', '#4b2338'],
+    featuredOccasionId: 'baby-shower',
+  },
+  {
     id: 'playful',
     name: 'Picnic Confetti',
     personality: 'Joyful & colourful',
     description: 'Soft colour, happy shapes and a little bit of mischief.',
     price: 39,
     palette: ['#f6eee5', '#dc856d', '#f2cc6d'],
-  },
-  {
-    id: 'festival',
-    name: 'Good Times Club',
-    personality: 'Bright & spirited',
-    description: 'A joyful colour-blocked design with playful shapes and big celebration energy.',
-    price: 39,
-    palette: ['#ff5d8f', '#ffd84d', '#4f46e5', '#38d9a9'],
+    featuredOccasionId: 'wedding',
   },
   {
     id: 'velvet',
@@ -555,6 +566,7 @@ export const templates = [
     description: 'Crisp cobalt, clean grids and confident typography for a polished contemporary event.',
     price: 39,
     palette: ['#123b68', '#2868a9', '#dce9f3', '#f8fafc'],
+    featuredOccasionId: 'baby-shower',
   },
   {
     id: 'botanical',
@@ -563,6 +575,7 @@ export const templates = [
     description: 'Soft sage, warm paper and delicate editorial details inspired by a handwritten garden note.',
     price: 49,
     palette: ['#29483a', '#718675', '#c9d1c2', '#f4efe5'],
+    featuredOccasionId: 'christening',
   },
   {
     id: 'midnight',
@@ -579,14 +592,6 @@ export const templates = [
     description: 'Deep ink, luminous type and understated ceremony.',
     price: 49,
     palette: ['#242321', '#e7dac4', '#a58a63'],
-  },
-  {
-    id: 'strawberry',
-    name: 'Strawberry Social',
-    personality: 'Sweet & playful',
-    description: 'Strawberry pink, a dotted backdrop and an arched photo frame with a tiny heart.',
-    price: 39,
-    palette: ['#fff8f8', '#f8d6e1', '#ec9eb9', '#9c2858', '#4b2338'],
   },
   {
     id: 'form',
@@ -651,15 +656,7 @@ export const templates = [
     description: 'A candlelit toast, bold modern type and warm amber accents for an evening worth celebrating.',
     price: 39,
     palette: ['#281a21', '#57353a', '#ae795a', '#e5ad6a', '#fbf1e7'],
-  },
-  {
-    id: 'party',
-    name: 'Party Mode',
-    personality: 'Bright & modern',
-    description: 'Bold party type, sunny yellow and lavender, and a birthday photo with one little spark.',
-    price: 39,
-    palette: ['#282138', '#ff725b', '#ffe582', '#e8e1ff', '#fff9f3'],
-    featuredOccasionId: 'birthday',
+    featuredOccasionId: 'dinner',
   },
   {
     id: 'evergreen',
@@ -686,6 +683,15 @@ export const templates = [
     description: 'Oversized typography, a warm architectural photo and a charcoal date panel with a copper accent.',
     price: 39,
     palette: ['#141311', '#342A23', '#A56A43', '#CEB69C', '#EDE6DC'],
+  },
+  {
+    id: 'festival',
+    name: 'Good Times Club',
+    personality: 'Bright & spirited',
+    description: 'A joyful colour-blocked design with playful shapes and big celebration energy.',
+    price: 39,
+    palette: ['#ff5d8f', '#ffd84d', '#4f46e5', '#38d9a9'],
+    featuredOccasionId: 'birthday',
   },
 ]
 
