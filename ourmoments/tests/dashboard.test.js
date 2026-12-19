@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createDashboardData, createGift, createGuest, createSong, createTable, dashboardSummary } from '../src/lib/dashboard-data.js'
+import { createDashboardData, createGift, createGuest, createSong, createTable, dashboardSummary, recordInvitationReply } from '../src/lib/dashboard-data.js'
 import { getDashboardCountdown, getEventTimestamp } from '../src/lib/dashboard-countdown.js'
 import { fetchMusicMetadata, parseMusicLink } from '../src/lib/music-embeds.js'
+import { loadWorkspace, workspaceKey } from '../src/lib/workspace.js'
 
 test('dashboard seed data is tied to the purchased website', () => {
   const data = createDashboardData({ title: 'Clara & Theo' })
@@ -13,6 +14,39 @@ test('dashboard seed data is tied to the purchased website', () => {
   assert.ok(data.tables.length > 0)
   assert.deepEqual(data.floorPlan, { shapes: [], tableShape: 'round' })
   assert.deepEqual(data.songs, [])
+})
+
+test('a guest can update a local RSVP without duplicating a guest or retaining an invalid seat', () => {
+  const data = createDashboardData({ title: 'Garden party' }, { sample: false })
+  assert.deepEqual(data.guests, [])
+  const reply = { name: 'Clara', contact: 'clara@example.com', party: 2, note: '', status: 'attending' }
+  const first = recordInvitationReply(data, reply)
+  first.guests[0].tableId = 'table-1'
+  const updated = recordInvitationReply(first, { ...reply, party: 1, status: 'declined' })
+
+  assert.equal(updated.guests.length, 1)
+  assert.equal(updated.guests[0].id, first.guests[0].id)
+  assert.equal(updated.guests[0].status, 'declined')
+  assert.equal(updated.guests[0].tableId, '')
+  assert.equal(first.guests[0].tableId, 'table-1')
+})
+
+test('legacy dashboard data migrates to its event and later events keep separate guest lists', () => {
+  const account = { email: 'host@example.com' }
+  const sites = [{ id: 'first', title: 'First event' }, { id: 'second', title: 'Second event' }]
+  const values = new Map([
+    ['ourmoments-account', JSON.stringify(account)],
+    ['ourmoments-sites', JSON.stringify(sites)],
+    ['ourmoments-dashboard', JSON.stringify({ guests: [{ name: 'Clara' }], tables: [{ name: 'Garden table' }] })],
+  ])
+  const storage = { getItem: (key) => values.get(key) ?? null }
+
+  const migrated = loadWorkspace(storage)
+  assert.equal(migrated.dashboards.first.guests[0].name, 'Clara')
+  assert.equal(migrated.dashboards.first.tables[0].name, 'Garden table')
+  assert.deepEqual(migrated.dashboards.second.guests, [])
+  values.set(workspaceKey, JSON.stringify(migrated))
+  assert.deepEqual(loadWorkspace(storage), migrated)
 })
 
 test('guest and RSVP summary uses party size', () => {

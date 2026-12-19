@@ -1,21 +1,25 @@
 <script>
   import { plans } from '../plans.js'
 
-  let { onBuyPlan } = $props()
+  let { onBuyPlan, standalone = false, title = '', templateName = '', selectedPlanId = '' } = $props()
+  let Heading = $derived(standalone ? 'h1' : 'h2')
 </script>
 
-<section class="plans-page" id="plans" aria-labelledby="plans-heading">
+<section class:standalone class="plans-page" id="plans" aria-labelledby="plans-heading">
   <header class="plans-intro">
-    <p class="overline"><span></span> Plans</p>
-    <h1 id="plans-heading">Choose your<br /><em>kind of celebration.</em></h1>
-    <p>One clear purchase. The right tools for bringing your people together.</p>
+    <svelte:element this={Heading} id="plans-heading">{standalone ? 'Choose your plan.' : 'Choose your kind of celebration.'}</svelte:element>
+    {#if standalone}
+      <p><strong>{title}</strong> · {templateName}</p>
+    {:else}
+      <p>Choose a plan to start with a design.</p>
+    {/if}
   </header>
 
   <div class="plans-grid" aria-label="Available plans">
     {#each plans as plan}
-      <article class:plan-card--featured={plan.featured} class="plan-card">
+      <article class:plan-card--featured={plan.featured} class:plan-card--selected={selectedPlanId === plan.id} class="plan-card">
         <div class="plan-card__topline">
-          {#if plan.badge}<span class="plan-card__mark">{plan.badge}</span>{:else}<span class="plan-card__mark-spacer" aria-hidden="true"></span>{/if}
+          {#if selectedPlanId === plan.id}<span class="plan-card__mark">Selected plan</span>{:else if plan.badge}<span class="plan-card__mark">{plan.badge}</span>{/if}
         </div>
         <h2>{plan.name}</h2>
         <p class="plan-card__description">{plan.description}</p>
@@ -46,7 +50,7 @@
       </article>
     {/each}
   </div>
-  <p class="plans-note">Checkout is currently a demo. No payment will be charged.</p>
+  <p class="plans-note">Each demo order sets up one invitation in this browser. No payment will be charged.</p>
 </section>
 
 <style>
@@ -64,20 +68,17 @@
     text-align: center;
   }
 
-  .plans-intro .overline {
-    justify-content: center;
+  .plans-page.standalone {
+    margin-top: 0;
+    padding-block: clamp(42px, 7vw, 90px);
+    border-top: 0;
   }
 
-  .plans-intro h1 {
+  .plans-intro :is(h1, h2) {
     font-family: var(--display);
     font-size: max(13px, clamp(3.2rem, 6vw, 5.8rem));
     font-weight: 400;
     line-height: 0.96;
-  }
-
-  .plans-intro h1 em {
-    color: var(--terracotta-deep);
-    font-weight: 400;
   }
 
   .plans-intro > p:last-child {
@@ -86,7 +87,7 @@
     color: var(--muted);
     font-size: max(13px, 0.95rem);
     line-height: 1.65;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .plans-grid {
@@ -112,6 +113,10 @@
     box-shadow: 0 12px 30px rgba(11, 11, 11, 0.06);
   }
 
+  .plan-card--selected {
+    border-color: var(--terracotta-deep);
+  }
+
   .plan-card__topline {
     display: flex;
     height: 28px;
@@ -134,11 +139,6 @@
     font-size: max(13px, 0.7rem);
     text-align: right;
     white-space: nowrap;
-  }
-
-  .plan-card__mark-spacer {
-    width: 1px;
-    height: 1px;
   }
 
   .plan-card h2 {
@@ -255,10 +255,6 @@
 
     .plans-intro {
       margin-bottom: 38px;
-    }
-
-    .plans-intro > p:last-child {
-      white-space: normal;
     }
 
     .plans-grid {

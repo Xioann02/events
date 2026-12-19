@@ -205,7 +205,7 @@
       <div class="how-copy">
         <p class="overline"><span></span> Simple by design</p>
         <h2 id="how-heading">From idea to invite<br />in three easy steps.</h2>
-        <p>Create your invitation, share it with your guests, then choose the plan that fits your event.</p>
+        <p>Create your invitation, choose a plan, then open your event dashboard.</p>
         <button class="button button--dark" type="button" onclick={scrollToTemplates}>
           Create your invitation
         </button>
@@ -218,7 +218,7 @@
         </li>
         <li>
           <span>02</span>
-          <div><strong>Share</strong><p>Send your guests one simple link to your invitation and all the important event details.</p></div>
+          <div><strong>Choose your plan</strong><p>Compare the plans and review your invitation before checkout.</p></div>
         </li>
         <li>
           <span>03</span>

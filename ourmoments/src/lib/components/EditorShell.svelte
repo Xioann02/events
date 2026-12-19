@@ -9,6 +9,7 @@
     draft = $bindable(),
     cartCount = 0,
     onBack,
+    backLabel = 'Back to templates',
     onOccasionChange,
     onTemplateChange,
     onAddToCart,
@@ -173,10 +174,10 @@
 <div class="editor-page">
   <header class="editor-topbar">
     <div class="editor-topbar__left">
-      <button class="back-button" type="button" onclick={onBack} aria-label="Back to templates">
+      <button class="back-button" type="button" onclick={onBack} aria-label={backLabel}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
       </button>
-      <button class="editor-brand" type="button" onclick={onBack} aria-label="Back to ourmoments.io home">
+      <button class="editor-brand" type="button" onclick={onBack} aria-label={backLabel}>
         <LogoMark />
         <span>ourmoments<span>.io</span></span>
       </button>

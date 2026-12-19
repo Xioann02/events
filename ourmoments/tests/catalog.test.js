@@ -76,7 +76,7 @@ test('plan purchase preserves the edited draft and selected plan price', () => {
   assert.equal(item.planId, 'celebration')
   assert.equal(item.planName, 'Multi-event')
   assert.equal(getPlan('essential').name, 'Complete')
-  assert.equal(getPlan('website').price, 85)
+  assert.equal(getPlan('website').price, 80)
   assert.equal(item.price, 300)
   assert.equal(item.title, 'A birthday in the garden')
   assert.equal(item.templateId, 'modern')

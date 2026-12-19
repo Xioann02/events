@@ -12,8 +12,13 @@ function slugify(value) {
     .replace(/^-|-$/g, '')
 }
 
-export function createDashboardData(site) {
+export function createDashboardData(site, { sample = true } = {}) {
   const title = site?.title || 'Your celebration'
+  const floorPlan = { shapes: [], tableShape: 'round' }
+  const notesCalendar = { events: [], dailyNotes: {}, fixedNotes: '', generalNotes: [] }
+  if (!sample) {
+    return { eventName: title, floorPlan, notesCalendar, guests: [], tables: [], gifts: [], photos: [], messages: [], songs: [], vendors: [], activity: [] }
+  }
   const guests = [
     { id: id('guest'), name: 'Elena Marin', email: 'elena@example.com', phone: '+357 99 123456', party: 2, status: 'attending', invitedVia: 'whatsapp', attended: true, note: 'Travelling with partner.', tableId: 'table-1', meal: 'Vegetarian' },
     { id: id('guest'), name: 'Marcus Cole', email: 'marcus@example.com', phone: '+357 96 234567', party: 1, status: 'attending', invitedVia: 'email', attended: true, note: '', tableId: 'table-1', meal: 'Chicken' },
@@ -36,8 +41,8 @@ export function createDashboardData(site) {
       { id: 'table-2', name: 'Table 2', capacity: 8 },
       { id: 'table-3', name: 'Table 3', capacity: 6 },
     ],
-    floorPlan: { shapes: [], tableShape: 'round' },
-    notesCalendar: { events: [], dailyNotes: {}, fixedNotes: '', generalNotes: [] },
+    floorPlan,
+    notesCalendar,
     songs: [],
     vendors: [createSampleVendor()],
     vendorExampleAdded: true,
@@ -97,6 +102,33 @@ export function createGuest(values) {
     note: values.note?.trim() ?? '',
     tableId: '',
     meal: values.meal?.trim() ?? '',
+  }
+}
+
+export function recordInvitationReply(data, { name, contact, party, note, status }) {
+  const email = contact.includes('@') ? contact : ''
+  const phone = email ? '' : contact
+  const existing = data.guests.find((guest) => (
+    email && guest.email?.toLowerCase() === email.toLowerCase()
+    || phone && guest.phone === phone
+    || !contact && guest.invitationReply && !guest.email && !guest.phone && guest.name.toLowerCase() === name.toLowerCase()
+  ))
+  const reply = createGuest({ name, email, phone, party, note, status })
+  const guest = existing ? {
+    ...existing,
+    name: reply.name,
+    adults: reply.adults,
+    children: reply.children,
+    party: reply.party,
+    status,
+    note: note || existing.note,
+    tableId: status === 'attending' && reply.party === existing.party ? existing.tableId : '',
+    invitationReply: true,
+  } : { ...reply, invitationReply: true }
+  return {
+    ...data,
+    guests: existing ? data.guests.map((item) => item.id === guest.id ? guest : item) : [...data.guests, guest],
+    activity: [{ id: id('activity'), text: `${guest.name} ${status === 'attending' ? 'confirmed attendance' : 'declined the invitation'}`, time: 'Just now', tone: status === 'attending' ? 'positive' : 'neutral' }, ...data.activity],
   }
 }
 

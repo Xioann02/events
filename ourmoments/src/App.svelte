@@ -1,319 +1,333 @@
 <script>
   import { onMount, tick } from 'svelte'
   import AccountAccess from './lib/components/AccountAccess.svelte'
-  import CartDrawer from './lib/components/CartDrawer.svelte'
+  import BookingSteps from './lib/components/BookingSteps.svelte'
   import CheckoutAccount from './lib/components/CheckoutAccount.svelte'
   import DashboardShell from './lib/components/DashboardShell.svelte'
   import EditorShell from './lib/components/EditorShell.svelte'
+  import GuestWebsite from './lib/components/GuestWebsite.svelte'
+  import PlansPage from './lib/components/PlansPage.svelte'
   import PreviewModal from './lib/components/PreviewModal.svelte'
   import Storefront from './lib/components/Storefront.svelte'
   import { getTemplate } from './lib/catalog.js'
-  import { createDashboardData, createSampleMessage, createSampleVendor } from './lib/dashboard-data.js'
+  import { createDashboardData, recordInvitationReply } from './lib/dashboard-data.js'
   import { getPlan } from './lib/plans.js'
-  import { cartTotal, createCartItem, createDraft, createPlanCartItem, adaptDraftToOccasion } from './lib/draft.js'
+  import { adaptDraftToOccasion, createCartItem, createDraft, createPlanCartItem } from './lib/draft.js'
+  import { readStorage, loadWorkspace, workspaceKey, draftKey } from './lib/workspace.js'
 
   let screen = $state('home')
   let selectedOccasionId = $state('wedding')
-  let draft = $state(createDraft('wedding', 'classic'))
+  let draft = $state(createDraft())
   let previewDraft = $state(null)
-  let cartItems = $state([])
-  let cartOpen = $state(false)
-  let checkoutOpen = $state(false)
   let accountAccessOpen = $state(false)
   let editingPurchased = $state(false)
   let account = $state(null)
   let purchasedSites = $state([])
-  let dashboardData = $state(null)
+  let dashboards = $state({})
+  let activeSiteId = $state('')
+  let selectedPlanId = $state('')
+  let checkoutError = $state('')
+  let storageWarning = $state('')
   let toast = $state('')
   let toastTimer
   let hydrated = $state(false)
 
-  let total = $derived(cartTotal(cartItems))
-  let currentSite = $derived(purchasedSites[0] ?? null)
-  let hasDashboard = $derived(Boolean(account && currentSite && dashboardData))
+  let currentSite = $derived(purchasedSites.find((site) => site.id === activeSiteId))
+  let plan = $derived(getPlan(selectedPlanId))
+  let order = $derived(screen === 'checkout' && plan ? createPlanCartItem(plan, draft) : null)
 
   onMount(() => {
-    try {
-      const savedCart = JSON.parse(localStorage.getItem('ourmoments-cart') ?? '[]')
-      const savedAccount = JSON.parse(localStorage.getItem('ourmoments-account') ?? 'null')
-      const savedSites = JSON.parse(localStorage.getItem('ourmoments-sites') ?? '[]')
-      const savedDashboard = JSON.parse(localStorage.getItem('ourmoments-dashboard') ?? 'null')
-      if (Array.isArray(savedCart)) cartItems = savedCart
-      if (savedAccount && typeof savedAccount === 'object') account = savedAccount
-      if (Array.isArray(savedSites)) purchasedSites = savedSites
-      if (savedDashboard && typeof savedDashboard === 'object') {
-        const guests = (savedDashboard.guests ?? []).map((guest) => ({
-          phone: '',
-          note: '',
-          attended: null,
-          ...guest,
-        }))
-        dashboardData = {
-          ...savedDashboard,
-          guests,
-          songs: Array.isArray(savedDashboard.songs) ? savedDashboard.songs : [],
-          messages: Array.isArray(savedDashboard.messages) ? savedDashboard.messages : [createSampleMessage(guests[0])],
-          vendors: savedDashboard.vendorExampleAdded
-            ? (savedDashboard.vendors ?? [])
-            : [...(savedDashboard.vendors ?? []), createSampleVendor()],
-          vendorExampleAdded: true,
-          tables: (savedDashboard.tables ?? []).map((table, index) => ({ ...table, name: `Table ${index + 1}` })),
-          gifts: (savedDashboard.gifts ?? []).map((gift) => {
-            const isMoney = gift.type === 'money' || Boolean(gift.amount)
-            return {
-              guestId: gift.guestId || guests.find((guest) => guest.name === gift.guest)?.id || '',
-              type: isMoney ? 'money' : 'item',
-              amount: gift.amount ?? '',
-              currency: gift.currency ?? 'EUR',
-              ...gift,
-            }
-          }),
-        }
-      }
-    } catch {
-      cartItems = []
-    }
-
+    const saved = loadWorkspace()
+    account = saved.account
+    purchasedSites = saved.sites
+    dashboards = saved.dashboards
     applyLocation()
-    window.addEventListener('popstate', applyLocation)
     hydrated = true
-    return () => window.removeEventListener('popstate', applyLocation)
+    window.addEventListener('popstate', applyLocation)
+    return () => {
+      window.removeEventListener('popstate', applyLocation)
+      window.clearTimeout(toastTimer)
+    }
   })
 
   $effect(() => {
-    if (!hydrated) return
-    localStorage.setItem('ourmoments-cart', JSON.stringify(cartItems))
-    localStorage.setItem('ourmoments-account', JSON.stringify(account))
-    localStorage.setItem('ourmoments-sites', JSON.stringify(purchasedSites))
-    localStorage.setItem('ourmoments-dashboard', JSON.stringify(dashboardData))
+    if (!hydrated || editingPurchased || !['editor', 'plans', 'checkout'].includes(screen)) return
+    try {
+      sessionStorage.setItem(draftKey(draft.id), JSON.stringify(draft))
+    } catch {
+      storageWarning = 'This browser could not save a draft for reload. Your current edits are still open.'
+    }
   })
+
+  $effect(() => {
+    if (hydrated && account) persistWorkspace(account, purchasedSites, dashboards)
+  })
+
+  function persistWorkspace(profile, sites, data) {
+    try {
+      localStorage.setItem(workspaceKey, JSON.stringify({ account: profile, sites, dashboards: data }))
+      storageWarning = ''
+      return true
+    } catch {
+      storageWarning = 'This browser could not save your event data. Check the browser’s available storage.'
+      return false
+    }
+  }
 
   function notify(message) {
     toast = message
     window.clearTimeout(toastTimer)
-    toastTimer = window.setTimeout(() => (toast = ''), 2600)
-  }
-
-  function clonePurchasedDraft(site) {
-    if (!site?.draft) return createDraft(site?.occasionId ?? selectedOccasionId, site?.templateId ?? 'classic')
-    return structuredClone($state.snapshot(site.draft))
+    toastTimer = window.setTimeout(() => (toast = ''), 3300)
   }
 
   function applyLocation() {
     const params = new URLSearchParams(window.location.search)
-    const templateId = params.get('editor')
-
-    if (params.has('plans')) {
-      editingPurchased = false
-      screen = 'home'
-      window.history.replaceState({}, '', `${window.location.pathname}#plans`)
-      requestAnimationFrame(() => document.getElementById('plans')?.scrollIntoView())
-      return
-    }
-
-    if (params.has('dashboard') && account && purchasedSites[0] && dashboardData) {
-      editingPurchased = false
-      screen = 'dashboard'
-      window.scrollTo({ top: 0 })
-      return
-    }
-
-    if (templateId) {
-      const fromDashboard = params.get('source') === 'dashboard' && purchasedSites[0]
-      selectedOccasionId = params.get('occasion') ?? featuredOccasion(templateId)
-      draft = fromDashboard ? clonePurchasedDraft(purchasedSites[0]) : createDraft(selectedOccasionId, templateId)
-      editingPurchased = Boolean(fromDashboard)
-      screen = 'editor'
-      window.scrollTo({ top: 0 })
-      return
-    }
-
+    previewDraft = null
+    accountAccessOpen = false
+    checkoutError = ''
     editingPurchased = false
+    selectedPlanId = getPlan(params.get('plan'))?.id ?? ''
+
+    if (params.has('invitation')) {
+      activeSiteId = params.get('invitation')
+      screen = 'invitation'
+      return
+    }
+
+    if (params.has('dashboard') || params.get('source') === 'dashboard') {
+      const site = purchasedSites.find((item) => item.id === params.get('site')) ?? purchasedSites[0]
+      if (account && site) {
+        activeSiteId = site.id
+        editingPurchased = params.has('editor')
+        if (editingPurchased) {
+          draft = site.draft ? structuredClone($state.snapshot(site.draft)) : createDraft(site.occasionId, site.templateId)
+          screen = 'editor'
+        } else {
+          screen = 'dashboard'
+        }
+        return
+      }
+    }
+
+    const draftId = params.get('draft')
+    const completed = draftId && purchasedSites.find((site) => site.draft?.id === draftId)
+    if (completed) {
+      openDashboard(completed.id, true)
+      return
+    }
+
+    const savedDraft = draftId && (draft.id === draftId ? draft : readStorage(window.sessionStorage, draftKey(draftId)))
+    if (savedDraft?.id === draftId && savedDraft?.templateId && savedDraft?.sections) {
+      draft = savedDraft
+      selectedOccasionId = draft.occasionId
+      screen = params.has('checkout') && selectedPlanId ? 'checkout' : params.has('plans') || params.has('checkout') ? 'plans' : 'editor'
+      return
+    }
+
+    if (params.has('editor') && params.get('source') !== 'dashboard') {
+      const templateId = params.get('editor')
+      draft = createDraft(params.get('occasion') ?? featuredOccasion(templateId), templateId)
+      selectedOccasionId = draft.occasionId
+      navigate('editor', editorParams(), true)
+      return
+    }
+
     screen = 'home'
+    if (params.has('plans') || params.has('checkout')) {
+      window.history.replaceState({}, '', `${window.location.pathname}#plans`)
+      tick().then(() => document.getElementById('plans')?.scrollIntoView())
+      if (draftId) notify('That draft is unavailable in this tab. Choose a design to start again.')
+    }
+  }
+
+  function navigate(nextScreen, params = {}, replace = false, hash = '') {
+    screen = nextScreen
+    const query = new URLSearchParams(params).toString()
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${hash}`)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function editorParams() {
+    return {
+      editor: draft.templateId,
+      occasion: draft.occasionId,
+      ...(editingPurchased ? { source: 'dashboard', site: activeSiteId } : { draft: draft.id }),
+      ...(!editingPurchased && selectedPlanId ? { plan: selectedPlanId } : {}),
+    }
   }
 
   function featuredOccasion(templateId) {
     return getTemplate(templateId).featuredOccasionId ?? selectedOccasionId
   }
 
-  function openEditor(templateId, updateHistory = true) {
+  function openEditor(templateId) {
     draft = createDraft(featuredOccasion(templateId), templateId)
-    previewDraft = null
     editingPurchased = false
-    screen = 'editor'
-    if (updateHistory) window.history.pushState({}, '', `?editor=${draft.templateId}&occasion=${draft.occasionId}`)
-    window.scrollTo({ top: 0 })
+    previewDraft = null
+    navigate('editor', editorParams())
   }
 
-  function purchasePlan(planId) {
-    const plan = getPlan(planId)
-    if (!plan) return
-    cartItems = [createPlanCartItem(plan, draft)]
-    checkoutOpen = true
-    window.scrollTo({ top: 0 })
+  function returnToEditor() {
+    navigate('editor', editorParams())
   }
 
-  async function openPlans() {
-    cartOpen = false
-    screen = 'home'
-    window.history.pushState({}, '', `${window.location.pathname}#plans`)
+  function openPlans() {
+    navigate('plans', { plans: '1', draft: draft.id, ...(selectedPlanId ? { plan: selectedPlanId } : {}) })
+  }
+
+  function openCheckout(planId) {
+    if (!getPlan(planId)) return
+    selectedPlanId = planId
+    checkoutError = ''
+    navigate('checkout', { checkout: '1', draft: draft.id, plan: planId })
+  }
+
+  async function startWithPlan(planId) {
+    selectedPlanId = planId
+    navigate('home', { plan: planId }, false, '#templates')
     await tick()
-    document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById('templates')?.scrollIntoView()
+    notify('Choose a design for your event.')
   }
 
   function returnHome() {
     selectedOccasionId = draft.occasionId
+    selectedPlanId = ''
     editingPurchased = false
-    screen = 'home'
-    window.history.pushState({}, '', window.location.pathname)
-    window.scrollTo({ top: 0 })
+    navigate('home')
   }
 
-  function openDashboard() {
-    if (!hasDashboard) return
-    cartOpen = false
-    checkoutOpen = false
-    editingPurchased = false
-    screen = 'dashboard'
-    window.history.pushState({}, '', '?dashboard=overview')
-    window.scrollTo({ top: 0 })
+  async function returnToTemplates() {
+    selectedOccasionId = draft.occasionId
+    navigate('home', selectedPlanId ? { plan: selectedPlanId } : {}, false, '#templates')
+    await tick()
+    document.getElementById('templates')?.scrollIntoView()
   }
 
-  function requestDashboardAccess() {
-    if (hasDashboard) {
-      openDashboard()
-      return
-    }
-    accountAccessOpen = true
+  function openDashboard(siteId = activeSiteId, replace = false) {
+    const site = purchasedSites.find((item) => item.id === siteId) ?? purchasedSites[0]
+    if (!account || !site) return
+    activeSiteId = site.id
+    editingPurchased = false
+    navigate('dashboard', { dashboard: 'overview', site: site.id }, replace)
   }
 
   function requestAccountAccess() {
-    if (hasDashboard) {
-      openDashboard()
-      return
-    }
-    accountAccessOpen = true
+    if (account && purchasedSites.length) openDashboard()
+    else accountAccessOpen = true
   }
 
-  function completeLogin(profile) {
+  function openSampleDashboard() {
+    const profile = account ?? { firstName: 'Demo', lastName: 'Host', email: 'demo@ourmoments.io', isSample: true }
+    const site = { ...createCartItem(createDraft()), isSample: true, updatedAt: new Date().toISOString() }
+    const nextDashboards = { ...dashboards, [site.id]: createDashboardData(site) }
     account = profile
+    purchasedSites = [site, ...purchasedSites]
+    dashboards = nextDashboards
     accountAccessOpen = false
-    if (!purchasedSites[0] || !dashboardData) {
-      const purchasedAt = new Date().toISOString()
-      const demoSite = { ...createCartItem(createDraft('wedding', 'classic')), purchasedAt, updatedAt: purchasedAt }
-      purchasedSites = [demoSite]
-      dashboardData = createDashboardData(demoSite)
-    }
-    openDashboard()
+    openDashboard(site.id)
   }
 
   function openPurchasedEditor() {
     if (!currentSite) return
-    draft = clonePurchasedDraft(currentSite)
-    selectedOccasionId = draft.occasionId
+    draft = currentSite.draft ? structuredClone($state.snapshot(currentSite.draft)) : createDraft(currentSite.occasionId, currentSite.templateId)
     editingPurchased = true
-    screen = 'editor'
-    window.history.pushState({}, '', `?editor=${draft.templateId}&occasion=${draft.occasionId}&source=dashboard`)
-    window.scrollTo({ top: 0 })
+    navigate('editor', editorParams())
   }
 
-  function previewTemplate(templateId) {
-    previewDraft = createDraft(featuredOccasion(templateId), templateId)
+  function previewSavedWebsite() {
+    if (currentSite) navigate('invitation', { invitation: currentSite.id })
+  }
+
+  function saveInvitationReply(reply) {
+    if (!currentSite?.draft?.sections?.rsvp) return 'RSVPs are closed for this invitation.'
+    const data = { ...dashboards, [currentSite.id]: recordInvitationReply(dashboards[currentSite.id], reply) }
+    if (!persistWorkspace(account, purchasedSites, data)) return 'Your response could not be saved in this browser.'
+    dashboards = data
+    return 'Response saved to the dashboard in this browser.'
   }
 
   function savePurchasedDraft() {
-    const updated = {
-      ...createCartItem(draft),
-      planId: currentSite.planId,
-      planName: currentSite.planName,
-      price: currentSite.price,
-      purchasedAt: currentSite.purchasedAt,
-      updatedAt: new Date().toISOString(),
-    }
-    purchasedSites = purchasedSites.map((site, index) => (index === 0 ? updated : site))
-    dashboardData = { ...dashboardData, eventName: updated.title }
+    if (!currentSite) return
+    const updated = { ...currentSite, ...createCartItem(draft), id: currentSite.id, price: currentSite.price, updatedAt: new Date().toISOString() }
+    const sites = purchasedSites.map((site) => site.id === updated.id ? updated : site)
+    const data = { ...dashboards, [updated.id]: { ...dashboards[updated.id], eventName: updated.title } }
+    if (!persistWorkspace(account, sites, data)) return
+    purchasedSites = sites
+    dashboards = data
+    openDashboard(updated.id, true)
     notify('Website changes saved.')
   }
 
   function changeEditorOccasion(occasionId) {
     if (occasionId === draft.occasionId) return
     draft = adaptDraftToOccasion(draft, occasionId)
-    selectedOccasionId = occasionId
-    const source = editingPurchased ? '&source=dashboard' : ''
-    window.history.replaceState({}, '', `?editor=${draft.templateId}&occasion=${draft.occasionId}${source}`)
+    selectedOccasionId = draft.occasionId
+    window.history.replaceState({}, '', `?${new URLSearchParams(editorParams())}`)
     notify('Occasion copy updated. Your date and place were kept.')
   }
 
-  function changeEditorTemplate(templateId) {
-    const source = editingPurchased ? '&source=dashboard' : ''
-    window.history.replaceState({}, '', `?editor=${templateId}&occasion=${draft.occasionId}${source}`)
+  function changeEditorTemplate() {
+    window.history.replaceState({}, '', `?${new URLSearchParams(editorParams())}`)
   }
 
-  function removeCartItem(id) {
-    cartItems = cartItems.filter((item) => item.id !== id)
-    notify('Design removed from your cart.')
-  }
+  function completePurchase(profile) {
+    if (screen !== 'checkout' || !order) return
+    const completed = purchasedSites.find((site) => site.draft?.id === draft.id)
+    if (completed) {
+      openDashboard(completed.id, true)
+      return
+    }
 
-  function editCartItem(item) {
-    draft = structuredClone(item.draft)
-    selectedOccasionId = draft.occasionId
-    cartOpen = false
-    editingPurchased = false
-    screen = 'editor'
-    window.history.pushState({}, '', `?editor=${draft.templateId}&occasion=${draft.occasionId}`)
-    window.scrollTo({ top: 0 })
-  }
+    const now = new Date().toISOString()
+    const site = { ...order, purchasedAt: now, updatedAt: now }
+    const sites = [site, ...purchasedSites]
+    const data = { ...dashboards, [site.id]: createDashboardData(site, { sample: false }) }
+    if (!persistWorkspace(profile, sites, data)) {
+      checkoutError = 'Your order could not be saved in this browser. Free up some browser storage and try again.'
+      return
+    }
 
-  function beginCheckout() {
-    cartOpen = false
-    checkoutOpen = true
-  }
-
-  function completePurchase(newAccount) {
-    const { password, ...safeAccount } = newAccount
-    const purchasedAt = new Date().toISOString()
-    const sites = cartItems.map((item) => ({ ...structuredClone(item), purchasedAt, updatedAt: purchasedAt }))
-    account = safeAccount
+    account = profile
     purchasedSites = sites
-    dashboardData = createDashboardData(sites[0])
-    cartItems = []
-    checkoutOpen = false
-    screen = 'dashboard'
-    window.history.pushState({}, '', '?dashboard=overview')
-    notify('Welcome — your dashboard is ready.')
-    window.scrollTo({ top: 0 })
+    dashboards = data
+    openDashboard(site.id, true)
+    notify('Your event dashboard is ready.')
   }
 </script>
 
 <svelte:head>
-  <title>{screen === 'home' ? 'ourmoments.io — The art of the digital invitation' : screen === 'dashboard' ? `${dashboardData?.eventName ?? 'Event'} dashboard — ourmoments.io` : `Edit ${draft.title} — ourmoments.io`}</title>
+  <title>{screen === 'home' ? 'ourmoments.io — The art of the digital invitation' : screen === 'plans' ? 'Choose a plan — ourmoments.io' : screen === 'checkout' ? 'Checkout — ourmoments.io' : screen === 'dashboard' ? `${currentSite?.title ?? 'Event'} dashboard — ourmoments.io` : screen === 'invitation' ? currentSite?.title ?? 'Invitation preview' : `Edit ${draft.title} — ourmoments.io`}</title>
   <meta name="description" content="Considered digital invitations for weddings, birthdays and every gathering worth remembering." />
 </svelte:head>
 
 {#if screen === 'home'}
-  <Storefront {selectedOccasionId} onCustomize={openEditor} onPreview={previewTemplate} onAccountAccess={requestAccountAccess} onBuyPlan={purchasePlan} />
-{:else if screen === 'dashboard' && account && currentSite && dashboardData}
-  <DashboardShell {account} site={currentSite} bind:data={dashboardData} onHome={returnHome} onEditWebsite={openPurchasedEditor} onNotify={notify} />
-{:else}
-  <EditorShell bind:draft onBack={editingPurchased ? openDashboard : returnHome} onOccasionChange={changeEditorOccasion} onTemplateChange={changeEditorTemplate} onAddToCart={editingPurchased ? savePurchasedDraft : openPlans} primaryActionLabel={editingPurchased ? 'Save website' : 'Choose a plan'} showCart={false} />
+  <Storefront {selectedOccasionId} onCustomize={openEditor} onPreview={(templateId) => (previewDraft = createDraft(featuredOccasion(templateId), templateId))} onAccountAccess={requestAccountAccess} onBuyPlan={startWithPlan} />
+{:else if screen === 'plans'}
+  <BookingSteps step={2} backLabel="Back to editing" onBack={returnToEditor} />
+  <main><PlansPage standalone title={draft.title} templateName={getTemplate(draft.templateId).name} {selectedPlanId} onBuyPlan={openCheckout} /></main>
+{:else if screen === 'checkout' && order && plan}
+  {#key draft.id}
+    <CheckoutAccount item={order} {plan} existingAccount={account?.isSample ? null : account} error={checkoutError} onBack={openPlans} onEdit={returnToEditor} onComplete={completePurchase} />
+  {/key}
+{:else if screen === 'dashboard' && account && currentSite}
+  {#key currentSite.id}
+    <DashboardShell {account} site={currentSite} sites={purchasedSites} bind:data={dashboards[currentSite.id]} onSelectSite={openDashboard} onHome={returnHome} onEditWebsite={openPurchasedEditor} onPreviewWebsite={previewSavedWebsite} onNotify={notify} />
+  {/key}
+{:else if screen === 'invitation'}
+  <GuestWebsite site={currentSite} onBack={currentSite ? () => openDashboard() : returnHome} onReply={saveInvitationReply} />
+{:else if screen === 'editor'}
+  <EditorShell bind:draft onBack={editingPurchased ? () => openDashboard() : returnToTemplates} backLabel={editingPurchased ? 'Back to dashboard' : 'Back to templates'} onOccasionChange={changeEditorOccasion} onTemplateChange={changeEditorTemplate} onAddToCart={editingPurchased ? savePurchasedDraft : openPlans} primaryActionLabel={editingPurchased ? 'Save website' : 'Choose a plan'} showCart={false} />
 {/if}
 
 {#if previewDraft}
   <PreviewModal draft={previewDraft} onUseDesign={openEditor} onClose={() => (previewDraft = null)} />
 {/if}
 
-{#if cartOpen}
-  <CartDrawer items={cartItems} {total} onClose={() => (cartOpen = false)} onRemove={removeCartItem} onEdit={editCartItem} onCheckout={beginCheckout} onBrowsePlans={openPlans} />
-{/if}
-
-{#if checkoutOpen}
-  <CheckoutAccount items={cartItems} {total} existingAccount={account} onClose={() => (checkoutOpen = false)} onComplete={completePurchase} />
-{/if}
-
 {#if accountAccessOpen}
-  <AccountAccess knownAccount={account} onClose={() => (accountAccessOpen = false)} onLogin={completeLogin} />
+  <AccountAccess onClose={() => (accountAccessOpen = false)} onLogin={openSampleDashboard} />
 {/if}
 
-{#if toast}
-  <div class="toast" role="status"><span>✓</span>{toast}</div>
+{#if toast || storageWarning}
+  <div class="toast" role="status">{storageWarning || toast}</div>
 {/if}

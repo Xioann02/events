@@ -10,7 +10,7 @@
   import LogoMark from './LogoMark.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
 
-  let { account, site, data = $bindable(), onHome, onEditWebsite, onNotify, onViewDemoWebsite } = $props()
+  let { account, site, sites = [], data = $bindable(), onHome, onEditWebsite, onSelectSite, onPreviewWebsite, onNotify, onViewDemoWebsite } = $props()
 
   const navGroups = [
     { label: 'Home', items: [
@@ -28,9 +28,8 @@
       { id: 'music', label: 'Music', glyph: '♪' },
       { id: 'photos', label: 'Photos', glyph: '▧' },
     ] },
-    { label: 'Website and sharing', requiresPublishedWebsite: true, items: [
+    { label: 'Invitation', hostOnly: true, items: [
       { id: 'website', label: 'Website', glyph: '↗' },
-      { id: 'qr', label: 'QR code', glyph: '⌗' },
     ] },
   ]
 
@@ -108,7 +107,6 @@
   let dragOverGeneralNoteId = $state('')
   let calendarEventFormOpen = $state(false)
   let calendarEventForm = $state({ title: '', time: '' })
-  let copied = $state(false)
   let guestForm = $state({ name: '', email: '', phone: '', adults: 1, children: 0, status: 'pending', note: '', meal: '' })
   let guestEditForm = $state({ name: '', email: '', phone: '', adults: 1, children: 0, status: 'pending', note: '', meal: '' })
   let tableForm = $state({ capacity: 8 })
@@ -208,13 +206,6 @@
     active = section
     mobileNavOpen = false
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  function goToWebsiteEditor() {
-    const templateId = site.templateId ?? site.draft?.templateId ?? 'classic'
-    const occasionId = site.occasionId ?? site.draft?.occasionId ?? 'wedding'
-    const params = new URLSearchParams({ editor: templateId, occasion: occasionId, source: 'dashboard' })
-    window.location.assign(`${window.location.pathname}?${params.toString()}`)
   }
 
   function tableSortValue(item, key) {
@@ -325,7 +316,7 @@
     if (!validIds.length) return
     shareGuestIds = validIds
     shareMethod = 'whatsapp'
-    shareMessage = `Hi! We'd love you to join us for ${data.eventName}. You can view all the details and RSVP here:\n${data.siteUrl}`
+    shareMessage = `Hi! We'd love you to join us for ${data.eventName}. Here are the details for our celebration.`
     shareResult = null
     openRowMenuKey = ''
   }
@@ -1477,12 +1468,6 @@
     return photo.src || photoAssets[photo.asset] || stillLifePhoto
   }
 
-  async function copySiteLink() {
-    await navigator.clipboard?.writeText(data.siteUrl)
-    copied = true
-    window.setTimeout(() => (copied = false), 1800)
-  }
-
   function initials() {
     return `${account.firstName?.[0] ?? ''}${account.lastName?.[0] ?? ''}`.toUpperCase() || 'OM'
   }
@@ -2015,15 +2000,19 @@
 
     <div class="dashboard-event-switcher">
       <span>Current event</span>
-      <button type="button">
-        <i>{data.eventName.slice(0, 1)}</i>
-        <span><strong>{data.eventName}</strong><small>{template.name}</small></span>
-        <b aria-hidden="true">⌄</b>
-      </button>
+      {#if sites.length > 1}
+        <select aria-label="Current event" value={site.id} onchange={(event) => onSelectSite(event.currentTarget.value)}>
+          {#each sites as item (item.id)}
+            <option value={item.id}>{item.title}</option>
+          {/each}
+        </select>
+      {:else}
+        <strong>{data.eventName}</strong>
+      {/if}
     </div>
 
     <nav class="dashboard-nav" aria-label="Dashboard navigation">
-      {#each navGroups.filter((group) => !onViewDemoWebsite || !group.requiresPublishedWebsite) as group}
+      {#each navGroups.filter((group) => !onViewDemoWebsite || !group.hostOnly) as group}
         <div class="dashboard-nav-group" role="group" aria-label={group.label}>
           {#each group.items as item}
             <button class:active={active === item.id} type="button" onclick={() => navigate(item.id)}>
@@ -2050,7 +2039,7 @@
     <header class="dashboard-topbar">
       <button class="dashboard-menu" type="button" onclick={() => (mobileNavOpen = true)} aria-label="Open navigation">☰</button>
       <div class="dashboard-topbar__event">
-        <span>{onViewDemoWebsite ? 'Sample event' : data.published ? 'Website live' : 'Draft'}</span>
+        <span>{onViewDemoWebsite || site.isSample ? 'Sample event' : site.planName || 'Your event'}</span>
         <i></i>
         <p>{site.date ? formatEventDate(site.date) : 'Date to be confirmed'}</p>
       </div>
@@ -2058,8 +2047,8 @@
         {#if onViewDemoWebsite}
           <button type="button" onclick={onViewDemoWebsite}>View guest website</button>
         {:else}
-          <a href={data.siteUrl} target="_blank" rel="noreferrer">View website <span aria-hidden="true">↗</span></a>
-          <button type="button" onclick={goToWebsiteEditor}>Edit website</button>
+          <button type="button" onclick={onPreviewWebsite}>View website <span aria-hidden="true">↗</span></button>
+          <button type="button" onclick={onEditWebsite}>Edit website</button>
         {/if}
       </div>
     </header>
@@ -2113,21 +2102,17 @@
               <div>
                 <button type="button" onclick={() => { navigate('guests'); openGuestRow() }}><i>+</i><span><strong>Add a guest</strong><small>Grow your guest list</small></span><b>→</b></button>
                 <button type="button" onclick={() => navigate('photos')}><i>▧</i><span><strong>Review photos</strong><small>{data.photos.filter((photo) => photo.status === 'pending').length} waiting</small></span><b>→</b></button>
-                {#if !onViewDemoWebsite}
-                  <button type="button" onclick={() => navigate('qr')}><i>⌗</i><span><strong>Get QR code</strong><small>Print or share it</small></span><b>→</b></button>
-                {/if}
               </div>
             </section>
 
             <section class="dashboard-panel dashboard-site-card">
-              <span class="dashboard-site-card__status"><i></i> {onViewDemoWebsite ? 'Sample website' : 'Live'}</span>
+              <span class="dashboard-site-card__status"><i></i> {onViewDemoWebsite ? 'Sample website' : 'Saved website'}</span>
               <p>{template.name}</p>
               <h2>{data.eventName}</h2>
               {#if onViewDemoWebsite}
                 <div><button type="button" onclick={onViewDemoWebsite}>View guest website</button></div>
               {:else}
-                <small>{data.siteUrl.replace('https://', '')}</small>
-                <div><button type="button" onclick={goToWebsiteEditor}>Edit website</button><a href={data.siteUrl} target="_blank" rel="noreferrer" aria-label="Open website">↗</a></div>
+                <div><button type="button" onclick={onEditWebsite}>Edit website</button><button type="button" onclick={onPreviewWebsite}>View website</button></div>
               {/if}
             </section>
           </div>
@@ -2576,20 +2561,15 @@
 
       {:else if active === 'website'}
         <section class="dashboard-view" aria-labelledby="website-heading">
-          <header class="dashboard-page-heading"><div><p class="dashboard-eyebrow">Your digital invitation</p><h1 id="website-heading">Website settings</h1><p>Edit the invitation your guests see and manage its public link.</p></div><button class="dashboard-primary" type="button" onclick={goToWebsiteEditor}>Edit website</button></header>
+          <header class="dashboard-page-heading">
+            <div><p class="dashboard-eyebrow">Your digital invitation</p><h1 id="website-heading">Your website</h1><p>Preview and edit the invitation saved in this browser.</p></div>
+            <button class="dashboard-primary" type="button" onclick={onEditWebsite}>Edit website</button>
+          </header>
           <div class="website-management-grid">
-            <section class="website-preview-card"><div class={`cart-item__art cart-item__art--${template.id}`}><span>{site.title}</span><i>{site.occasionName}</i></div><div><span><i></i> Published</span><h2>{template.name}</h2><p>Last saved just now</p><button type="button" onclick={goToWebsiteEditor}>Open website editor <span>→</span></button></div></section>
-            <section class="dashboard-panel website-link-card"><span>Public link</span><h2>Share your invitation</h2><p>Anyone with this link can view the event and send an RSVP.</p><div><input value={data.siteUrl} readonly /><button type="button" onclick={copySiteLink}>{copied ? 'Copied' : 'Copy'}</button></div><small>Connected to your QR code automatically.</small></section>
-            <section class="dashboard-panel website-status-card"><span>Publishing</span><div><p><strong>Website status</strong><small>Visible to guests</small></p><button class:active={data.published} type="button" onclick={() => (data = { ...data, published: !data.published })} aria-label="Toggle website visibility" aria-pressed={data.published}><i></i></button></div><div><p><strong>RSVP collection</strong><small>Accept guest responses</small></p><button class="active" type="button" aria-label="RSVP collection enabled" aria-pressed="true"><i></i></button></div></section>
-          </div>
-        </section>
-
-      {:else if active === 'qr'}
-        <section class="dashboard-view" aria-labelledby="qr-heading">
-          <header class="dashboard-page-heading"><div><p class="dashboard-eyebrow">Easy sharing</p><h1 id="qr-heading">Your QR code</h1><p>Add it to printed invitations, table cards or signs so guests can open your website instantly.</p></div></header>
-          <div class="qr-layout">
-            <section class="qr-card"><div class="qr-frame"><img src={`https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&data=${encodeURIComponent(data.siteUrl)}`} alt={`QR code for ${data.siteUrl}`} /></div><span>SCAN TO OPEN</span><h2>{data.eventName}</h2><p>{data.siteUrl.replace('https://', '')}</p></section>
-            <section class="dashboard-panel qr-actions"><span>Ready to share</span><h2>One code, every detail.</h2><p>The QR code always points to your live website, so you can keep editing without printing it again.</p><a class="dashboard-primary" href={`https://api.qrserver.com/v1/create-qr-code/?size=1200x1200&margin=32&data=${encodeURIComponent(data.siteUrl)}`} target="_blank" rel="noreferrer">Download high resolution <span>↓</span></a><button class="dashboard-secondary" type="button" onclick={copySiteLink}>{copied ? 'Link copied' : 'Copy website link'}</button><small>Tip: use at least 25 mm wide when printing.</small></section>
+            <section class="website-preview-card">
+              <div class={`cart-item__art cart-item__art--${template.id}`}><span>{site.title}</span><i>{site.occasionName}</i></div>
+              <div><h2>{template.name}</h2><p>{site.updatedAt ? `Saved ${new Date(site.updatedAt).toLocaleDateString()}` : 'Saved in this browser'}</p><button type="button" onclick={onPreviewWebsite}>View website <span aria-hidden="true">↗</span></button></div>
+            </section>
           </div>
         </section>
       {/if}
@@ -2606,7 +2586,6 @@
       <form onsubmit={simulateGuestShare}>
         <fieldset class="share-method-grid"><legend>Invite using</legend>{#each [{ value: 'whatsapp', label: 'WhatsApp' }, { value: 'viber', label: 'Viber' }, { value: 'email', label: 'Email' }, { value: 'sms', label: 'SMS' }] as method}<button class:active={shareMethod === method.value} type="button" aria-pressed={shareMethod === method.value} onclick={() => { shareMethod = method.value; shareResult = null }}>{#if method.value === 'whatsapp'}<svg class="service-logo service-logo--whatsapp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.84 9.84 0 0 0-8.46 14.86L2 22l5.28-1.55A9.86 9.86 0 1 0 12.04 2Zm0 17.92a8 8 0 0 1-4.08-1.12l-.29-.17-3.13.92.93-3.05-.19-.31a7.94 7.94 0 1 1 6.76 3.73Zm4.36-5.96c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.19-1.42-1.33-1.66-.14-.24-.02-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.58.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z" /></svg>{:else if method.value === 'viber'}<svg class="service-logo service-logo--viber" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 4.3C17.8 2.4 14.9 2 12 2S6.2 2.4 4.3 4.3 2 8.2 2 11.4c0 3 .4 5.3 2.1 7l-.8 3.4 3.6-1.1c1.5.8 3.2 1.1 5.1 1.1 2.9 0 5.8-.4 7.7-2.3S22 15.6 22 12s-.4-5.8-2.3-7.7Z" /><path class="service-logo-detail" d="M8.2 7.4c.3-.4.8-.5 1.2-.2l1.3 1c.4.3.5.8.2 1.2l-.7.9c.7 1.5 1.8 2.6 3.3 3.3l.9-.7c.4-.3.9-.2 1.2.2l1 1.3c.3.4.2.9-.2 1.2l-.8.7c-.5.4-1.2.6-1.8.4-3.4-1-6.1-3.7-7.1-7.1-.2-.6 0-1.3.4-1.8l.7-.4ZM14.7 7.1c1.2.5 1.9 1.2 2.4 2.4M14.4 4.9c2.5.6 4.1 2.2 4.7 4.7" /></svg>{:else if method.value === 'email'}<svg class="service-logo service-logo--generic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>{:else}<svg class="service-logo service-logo--generic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" /></svg>{/if}{method.label}</button>{/each}</fieldset>
         <label><span>Message</span><textarea bind:value={shareMessage} rows="6"></textarea></label>
-        <div class="share-link-preview"><span>Website link</span><strong>{data.siteUrl}</strong></div>
         <p class="share-development-note">Development preview — Send records the invitation method for valid recipients, but no message is actually delivered.</p>
         {#if shareResult}
           <div class="share-result" role="status">
@@ -2847,3 +2826,19 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .dashboard-event-switcher > strong {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-event-switcher select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--dash-line);
+    border-radius: 8px;
+    background: var(--paper);
+  }
+</style>
