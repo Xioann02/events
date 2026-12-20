@@ -29,7 +29,7 @@
     { title: 'Notes & calendar', detail: 'Capture ideas and keep important dates on schedule.' },
   ]
 
-  let { selectedOccasionId, onCustomize, onPreview, onAccountAccess, onBuyPlan } = $props()
+  let { selectedOccasionId, signedIn = false, onCustomize, onPreview, onAccountAccess, onSignOut, onBuyPlan } = $props()
 
   let selectedOccasion = $derived(getOccasion(selectedOccasionId))
   let templateTrack
@@ -82,7 +82,10 @@
         <a href="#plans">Plans</a>
       </nav>
 
-      <button class="storefront-button storefront-button--outline storefront-account" type="button" onclick={onAccountAccess}>My account</button>
+      <div class="storefront-account-actions">
+        <button class="storefront-button storefront-button--outline storefront-account" type="button" onclick={onAccountAccess}>My account</button>
+        {#if signedIn}<button class="storefront-sign-out" type="button" onclick={onSignOut}>Sign out</button>{/if}
+      </div>
     </div>
   </header>
 

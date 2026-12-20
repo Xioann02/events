@@ -7,14 +7,21 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "cf:setup": "node cloudflare/setup.mjs",
+    "cf:deploy": "npm run build && npx wrangler deploy --config cloudflare/wrangler.production.toml",
+    "cf:dev": "npm run build && npx wrangler dev --config cloudflare/wrangler.development.toml"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "svelte": "^5.56.8",
-    "vite": "^8.2.0"
+    "vite": "^8.4.4",
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
+    "@clerk/backend": "^3.41.0",
+    "@clerk/clerk-js": "^6.50.6",
     "phosphor-svelte": "^3.1.1",
     "three": "^0.186.1"
   }

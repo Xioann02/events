@@ -2,7 +2,7 @@
   import { applyDraftToTemplate, templateUrl } from '../exact-template-bridge.js'
   import { createDraft } from '../draft.js'
 
-  let { site, onBack, onReply } = $props()
+  let { site, isPublic = false, onBack, onReply } = $props()
   let draft = $derived(site?.draft ?? (site ? createDraft(site.occasionId, site.templateId) : null))
 
   function prepareWebsite(event) {
@@ -23,9 +23,6 @@
       const note = form.querySelector('textarea')?.value.trim() ?? ''
       const valid = name && attendance && Number.isInteger(party) && party >= 1 && party <= 12
         && (!form.querySelector('input[autocomplete="email"]') || contact)
-      const message = !valid
-        ? 'Enter your name, attendance and required contact details.'
-        : onReply({ name: name.slice(0, 120), contact: contact.slice(0, 160), party, note: note.slice(0, 500), status: declined ? 'declined' : 'attending' })
       let status = form.querySelector('.form-note, [data-local-rsvp-status]')
       if (!status) {
         status = document.createElement('p')
@@ -33,16 +30,31 @@
         status.setAttribute('role', 'status')
         form.append(status)
       }
-      status.textContent = message
       status.style.display = 'block'
+      if (!valid) {
+        status.textContent = 'Enter your name, attendance and required contact details.'
+        return
+      }
+
+      const result = onReply({ name: name.slice(0, 120), contact: contact.slice(0, 160), party, note: note.slice(0, 500), status: declined ? 'declined' : 'attending' })
+      if (result && typeof result.then === 'function') {
+        status.textContent = 'Saving your response…'
+        result.then((message) => {
+          status.textContent = message
+        }).catch(() => {
+          status.textContent = 'Your response could not be saved. Please try again.'
+        })
+      } else {
+        status.textContent = result
+      }
     }, true)
   }
 </script>
 
 <main class="guest-website">
   <header>
-    <button class="back-button" type="button" onclick={onBack}>← {site ? 'Dashboard' : 'Home'}</button>
-    {#if site}<p>Invitation preview · This browser</p>{/if}
+    <button class="back-button" type="button" onclick={onBack}>← {isPublic ? 'ourmoments.io' : site ? 'Dashboard' : 'Home'}</button>
+    {#if site}<p>{isPublic ? 'You are invited' : 'Invitation preview · This browser'}</p>{/if}
   </header>
   {#if draft}
     <iframe src={templateUrl(draft.templateId)} title={site.title} onload={prepareWebsite}></iframe>

@@ -49,7 +49,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte'
   import DashboardSortIcon from './DashboardSortIcon.svelte'
 
-  let { account, site, sites = [], data = $bindable(), onHome, onEditWebsite, onSelectSite, onPreviewWebsite, onNotify, onViewDemoWebsite } = $props()
+  let { account, site, sites = [], data = $bindable(), onHome, onSignOut, onEditWebsite, onSelectSite, onPreviewWebsite, onNotify, onViewDemoWebsite } = $props()
 
   const navGroups = [
     { label: 'Home', items: [
@@ -2100,6 +2100,7 @@
         <i>{initials()}</i>
         <span><strong>{account.firstName} {account.lastName}</strong><small>{account.email}</small></span>
       </div>
+      {#if onSignOut}<button class="dashboard-sign-out" type="button" onclick={onSignOut}>Sign out</button>{/if}
     </div>
   </aside>
 

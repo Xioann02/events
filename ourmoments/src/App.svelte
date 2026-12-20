@@ -13,6 +13,8 @@
   import { createDashboardData, recordInvitationReply } from './lib/dashboard-data.js'
   import { getPlan } from './lib/plans.js'
   import { adaptDraftToOccasion, createCartItem, createDraft, createPlanCartItem } from './lib/draft.js'
+  import { clerkEnabled, clerkProfile, getClerk } from './lib/auth/clerk.js'
+  import { cloudWorkspaceEnabled, loadCloudWorkspace, loadPublicInvitation, saveCloudWorkspace, savePublicRsvp } from './lib/cloud-workspace.js'
   import { readStorage, loadWorkspace, workspaceKey, draftKey } from './lib/workspace.js'
 
   let screen = $state('home')
@@ -31,24 +33,127 @@
   let toast = $state('')
   let toastTimer
   let hydrated = $state(false)
+  let clerkClient = $state(null)
+  let cloudMode = $state(false)
+  let publicInvitation = $state(false)
+  let cloudSnapshot = ''
+  let cloudSyncTimer
+  let removeClerkListener = () => {}
 
   let currentSite = $derived(purchasedSites.find((site) => site.id === activeSiteId))
   let plan = $derived(getPlan(selectedPlanId))
   let order = $derived(screen === 'checkout' && plan ? createPlanCartItem(plan, draft) : null)
 
   onMount(() => {
+    const lifecycle = { disposed: false }
+
+    void initialiseWorkspace(lifecycle)
+    window.addEventListener('popstate', applyLocation)
+    return () => {
+      lifecycle.disposed = true
+      removeClerkListener()
+      window.removeEventListener('popstate', applyLocation)
+      window.clearTimeout(toastTimer)
+      window.clearTimeout(cloudSyncTimer)
+    }
+  })
+
+  async function initialiseWorkspace(lifecycle) {
+    const publicSlug = invitationSlugFromLocation()
+    if (publicSlug && cloudWorkspaceEnabled()) {
+      await openPublicInvitation(publicSlug)
+      return
+    }
+
+    try {
+      clerkClient = await getClerk()
+      if (lifecycle.disposed) return
+      cloudMode = Boolean(clerkClient && cloudWorkspaceEnabled())
+
+      if (cloudWorkspaceEnabled() && !clerkClient && clerkEnabled() === false) {
+        storageWarning = 'Cloud sync is enabled, but VITE_CLERK_PUBLISHABLE_KEY is missing. Running in local demo mode.'
+      }
+
+      if (cloudMode) {
+        if (clerkClient.user) await hydrateCloudWorkspace()
+        else {
+          account = null
+          purchasedSites = []
+          dashboards = {}
+          applyLocation()
+          hydrated = true
+        }
+
+        removeClerkListener = clerkClient.addListener(() => {
+          if (!cloudMode) return
+          if (!clerkClient.user) {
+            account = null
+            purchasedSites = []
+            dashboards = {}
+            activeSiteId = ''
+            applyLocation()
+            return
+          }
+          void hydrateCloudWorkspace()
+        })
+        return
+      }
+    } catch (cause) {
+      storageWarning = cause instanceof Error ? `Account setup could not load: ${cause.message}` : 'Account setup could not load. Running in local demo mode.'
+    }
+
     const saved = loadWorkspace()
     account = saved.account
     purchasedSites = saved.sites
     dashboards = saved.dashboards
     applyLocation()
     hydrated = true
-    window.addEventListener('popstate', applyLocation)
-    return () => {
-      window.removeEventListener('popstate', applyLocation)
-      window.clearTimeout(toastTimer)
+  }
+
+  async function hydrateCloudWorkspace() {
+    if (!clerkClient?.user) return
+    hydrated = false
+    try {
+      const saved = await loadCloudWorkspace(clerkClient)
+      account = saved.account
+      purchasedSites = saved.sites
+      dashboards = saved.dashboards
+      cloudSnapshot = workspaceSnapshot(saved.sites, saved.dashboards)
+      storageWarning = ''
+    } catch (cause) {
+      account = clerkProfile(clerkClient.user)
+      purchasedSites = []
+      dashboards = {}
+      storageWarning = cause instanceof Error ? cause.message : 'Your cloud workspace could not be loaded.'
     }
-  })
+    applyLocation()
+    hydrated = true
+  }
+
+  function invitationSlugFromLocation() {
+    const match = window.location.pathname.match(/^\/e\/([a-zA-Z0-9_-]{1,120})\/?$/)
+    return match?.[1] || ''
+  }
+
+  async function openPublicInvitation(slug) {
+    hydrated = false
+    publicInvitation = true
+    try {
+      const payload = await loadPublicInvitation(slug)
+      purchasedSites = payload.site ? [payload.site] : []
+      dashboards = {}
+      activeSiteId = payload.site?.id || ''
+      screen = 'invitation'
+      storageWarning = ''
+    } catch (cause) {
+      purchasedSites = []
+      dashboards = {}
+      activeSiteId = ''
+      screen = 'invitation'
+      storageWarning = cause instanceof Error ? cause.message : 'This invitation is unavailable.'
+    }
+    hydrated = true
+  }
 
   $effect(() => {
     if (!hydrated || editingPurchased || !['editor', 'plans', 'checkout'].includes(screen)) return
@@ -60,10 +165,20 @@
   })
 
   $effect(() => {
-    if (hydrated && account) persistWorkspace(account, purchasedSites, dashboards)
+    if (!hydrated || !account) return
+    if (cloudMode) {
+      scheduleCloudWorkspaceSave(purchasedSites, dashboards)
+      return
+    }
+    persistWorkspace(account, purchasedSites, dashboards)
   })
 
   function persistWorkspace(profile, sites, data) {
+    if (cloudMode) {
+      scheduleCloudWorkspaceSave(sites, data)
+      return true
+    }
+
     try {
       localStorage.setItem(workspaceKey, JSON.stringify({ account: profile, sites, dashboards: data }))
       storageWarning = ''
@@ -74,6 +189,26 @@
     }
   }
 
+  function workspaceSnapshot(sites, data) {
+    return JSON.stringify({ sites, dashboards: data })
+  }
+
+  function scheduleCloudWorkspaceSave(sites, data) {
+    if (!clerkClient?.user) return
+    const snapshot = workspaceSnapshot(sites, data)
+    if (snapshot === cloudSnapshot) return
+    window.clearTimeout(cloudSyncTimer)
+    cloudSyncTimer = window.setTimeout(async () => {
+      try {
+        await saveCloudWorkspace(clerkClient, sites, data)
+        cloudSnapshot = snapshot
+        storageWarning = ''
+      } catch (cause) {
+        storageWarning = cause instanceof Error ? cause.message : 'Your cloud workspace could not be saved.'
+      }
+    }, 450)
+  }
+
   function notify(message) {
     toast = message
     window.clearTimeout(toastTimer)
@@ -81,6 +216,13 @@
   }
 
   function applyLocation() {
+    const publicSlug = invitationSlugFromLocation()
+    if (publicSlug && cloudWorkspaceEnabled()) {
+      void openPublicInvitation(publicSlug)
+      return
+    }
+
+    publicInvitation = false
     const params = new URLSearchParams(window.location.search)
     previewDraft = null
     accountAccessOpen = false
@@ -143,7 +285,8 @@
   function navigate(nextScreen, params = {}, replace = false, hash = '') {
     screen = nextScreen
     const query = new URLSearchParams(params).toString()
-    window.history[replace ? 'replaceState' : 'pushState']({}, '', `${window.location.pathname}${query ? `?${query}` : ''}${hash}`)
+    const pathname = window.location.pathname.startsWith('/e/') ? '/' : window.location.pathname
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', `${pathname}${query ? `?${query}` : ''}${hash}`)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
@@ -175,11 +318,14 @@
     navigate('plans', { plans: '1', draft: draft.id, ...(selectedPlanId ? { plan: selectedPlanId } : {}) })
   }
 
-  function openCheckout(planId) {
+  async function openCheckout(planId) {
     if (!getPlan(planId)) return
     selectedPlanId = planId
     checkoutError = ''
     navigate('checkout', { checkout: '1', draft: draft.id, plan: planId })
+    if (cloudMode && !clerkClient?.user) {
+      await clerkClient.redirectToSignIn({ redirectUrl: window.location.href })
+    }
   }
 
   async function startWithPlan(planId) {
@@ -191,6 +337,7 @@
   }
 
   function returnHome() {
+    publicInvitation = false
     selectedOccasionId = draft.occasionId
     selectedPlanId = ''
     editingPurchased = false
@@ -212,9 +359,24 @@
     navigate('dashboard', { dashboard: 'overview', site: site.id }, replace)
   }
 
-  function requestAccountAccess() {
+  async function requestAccountAccess() {
+    if (cloudMode) {
+      if (!clerkClient?.user) {
+        await clerkClient.redirectToSignIn({ redirectUrl: window.location.href })
+        return
+      }
+      await hydrateCloudWorkspace()
+      if (purchasedSites.length) openDashboard()
+      else notify('Choose a design to create your first event.')
+      return
+    }
     if (account && purchasedSites.length) openDashboard()
     else accountAccessOpen = true
+  }
+
+  async function signOut() {
+    if (!clerkClient) return
+    await clerkClient.signOut({ redirectUrl: window.location.origin })
   }
 
   function openSampleDashboard() {
@@ -236,15 +398,29 @@
   }
 
   function previewSavedWebsite() {
-    if (currentSite) navigate('invitation', { invitation: currentSite.id })
+    if (!currentSite) return
+    if (cloudMode) {
+      window.open(`/e/${encodeURIComponent(currentSite.publicSlug || `event-${currentSite.id}`)}`, '_blank', 'noopener')
+      return
+    }
+    navigate('invitation', { invitation: currentSite.id })
   }
 
   function saveInvitationReply(reply) {
     if (!currentSite?.draft?.sections?.rsvp) return 'RSVPs are closed for this invitation.'
     const data = { ...dashboards, [currentSite.id]: recordInvitationReply(dashboards[currentSite.id], reply) }
-    if (!persistWorkspace(account, purchasedSites, data)) return 'Your response could not be saved in this browser.'
+    if (!persistWorkspace(account, purchasedSites, data)) return cloudMode ? 'Your response could not be saved.' : 'Your response could not be saved in this browser.'
     dashboards = data
-    return 'Response saved to the dashboard in this browser.'
+    return cloudMode ? 'Response saved to the dashboard.' : 'Response saved to the dashboard in this browser.'
+  }
+
+  async function savePublicInvitationReply(reply) {
+    if (!publicInvitation || !currentSite?.publicSlug) return 'This invitation is unavailable.'
+    try {
+      return await savePublicRsvp(currentSite.publicSlug, reply)
+    } catch (cause) {
+      return cause instanceof Error ? cause.message : 'Your response could not be saved.'
+    }
   }
 
   function savePurchasedDraft() {
@@ -283,12 +459,17 @@
     const site = { ...order, purchasedAt: now, updatedAt: now }
     const sites = [site, ...purchasedSites]
     const data = { ...dashboards, [site.id]: createDashboardData(site, { sample: false }) }
-    if (!persistWorkspace(profile, sites, data)) {
-      checkoutError = 'Your order could not be saved in this browser. Free up some browser storage and try again.'
+    const eventOwner = cloudMode ? account : profile
+    if (!eventOwner) {
+      checkoutError = 'Please sign in before creating an event.'
+      return
+    }
+    if (!persistWorkspace(eventOwner, sites, data)) {
+      checkoutError = cloudMode ? 'Your event could not be saved. Please try again.' : 'Your order could not be saved in this browser. Free up some browser storage and try again.'
       return
     }
 
-    account = profile
+    account = eventOwner
     purchasedSites = sites
     dashboards = data
     openDashboard(site.id, true)
@@ -302,7 +483,7 @@
 </svelte:head>
 
 {#if screen === 'home'}
-  <Storefront {selectedOccasionId} onCustomize={openEditor} onPreview={(templateId) => (previewDraft = createDraft(featuredOccasion(templateId), templateId))} onAccountAccess={requestAccountAccess} onBuyPlan={startWithPlan} />
+  <Storefront {selectedOccasionId} signedIn={Boolean(clerkClient?.user)} onCustomize={openEditor} onPreview={(templateId) => (previewDraft = createDraft(featuredOccasion(templateId), templateId))} onAccountAccess={requestAccountAccess} onSignOut={signOut} onBuyPlan={startWithPlan} />
 {:else if screen === 'plans'}
   <BookingSteps step={2} backLabel="Back to editing" onBack={returnToEditor} />
   <main class="storefront">
@@ -316,10 +497,10 @@
   {/key}
 {:else if screen === 'dashboard' && account && currentSite}
   {#key currentSite.id}
-    <DashboardShell {account} site={currentSite} sites={purchasedSites} bind:data={dashboards[currentSite.id]} onSelectSite={openDashboard} onHome={returnHome} onEditWebsite={openPurchasedEditor} onPreviewWebsite={previewSavedWebsite} onNotify={notify} />
+    <DashboardShell {account} site={currentSite} sites={purchasedSites} bind:data={dashboards[currentSite.id]} onSelectSite={openDashboard} onHome={returnHome} onSignOut={signOut} onEditWebsite={openPurchasedEditor} onPreviewWebsite={previewSavedWebsite} onNotify={notify} />
   {/key}
 {:else if screen === 'invitation'}
-  <GuestWebsite site={currentSite} onBack={currentSite ? () => openDashboard() : returnHome} onReply={saveInvitationReply} />
+  <GuestWebsite site={currentSite} isPublic={publicInvitation} onBack={publicInvitation ? returnHome : currentSite ? () => openDashboard() : returnHome} onReply={publicInvitation ? savePublicInvitationReply : saveInvitationReply} />
 {:else if screen === 'editor'}
   <EditorShell bind:draft onBack={editingPurchased ? () => openDashboard() : returnToTemplates} backLabel={editingPurchased ? 'Back to dashboard' : 'Back to templates'} onOccasionChange={changeEditorOccasion} onTemplateChange={changeEditorTemplate} onAddToCart={editingPurchased ? savePurchasedDraft : openPlans} primaryActionLabel={editingPurchased ? 'Save website' : 'Choose a plan'} showCart={false} />
 {/if}
@@ -328,7 +509,7 @@
   <PreviewModal draft={previewDraft} onUseDesign={openEditor} onClose={() => (previewDraft = null)} />
 {/if}
 
-{#if accountAccessOpen}
+{#if accountAccessOpen && !cloudMode}
   <AccountAccess onClose={() => (accountAccessOpen = false)} onLogin={openSampleDashboard} />
 {/if}
 
