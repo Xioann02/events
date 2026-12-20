@@ -367,11 +367,32 @@
       }
       await hydrateCloudWorkspace()
       if (purchasedSites.length) openDashboard()
-      else notify('Choose a design to create your first event.')
+      else openStarterDashboard()
       return
     }
     if (account && purchasedSites.length) openDashboard()
     else accountAccessOpen = true
+  }
+
+  function openStarterDashboard() {
+    if (!account) return
+    const now = new Date().toISOString()
+    const starterDraft = createDraft()
+    const site = {
+      ...createCartItem(starterDraft),
+      title: 'My event',
+      draft: { ...starterDraft, title: 'My event' },
+      isStarter: true,
+      purchasedAt: now,
+      updatedAt: now,
+    }
+    const sites = [site]
+    const data = { [site.id]: createDashboardData(site, { sample: false }) }
+    if (!persistWorkspace(account, sites, data)) return
+    purchasedSites = sites
+    dashboards = data
+    openDashboard(site.id)
+    notify('Your event dashboard is ready. Choose a website design whenever you are ready.')
   }
 
   async function signOut() {

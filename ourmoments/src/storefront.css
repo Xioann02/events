@@ -151,7 +151,7 @@
   justify-self: end;
 }
 
-.storefront-account-actions { display: flex; align-items: center; gap: 12px; }
+.storefront-account-actions { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
 .storefront-sign-out { border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .storefront-button,

@@ -10731,6 +10731,212 @@ async function repliesForEvent(env, eventId) {
   }));
 }
 __name(repliesForEvent, "repliesForEvent");
+function dashboardString(value) {
+  return typeof value === "string" ? value : value == null ? "" : String(value);
+}
+__name(dashboardString, "dashboardString");
+function dashboardInteger(value, fallback = 0) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
+}
+__name(dashboardInteger, "dashboardInteger");
+function dashboardBoolean(value) {
+  return value ? 1 : 0;
+}
+__name(dashboardBoolean, "dashboardBoolean");
+function dashboardItems(value) {
+  return Array.isArray(value) ? value.filter((item) => Boolean(item) && typeof item === "object") : [];
+}
+__name(dashboardItems, "dashboardItems");
+function dashboardItemId(item, prefix, index) {
+  const value = dashboardString(item.id).slice(0, 180);
+  return value || `${prefix}-${index}`;
+}
+__name(dashboardItemId, "dashboardItemId");
+async function replaceDashboardRows(env, table, eventId, inserts) {
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM ${table} WHERE event_id = ?`).bind(eventId),
+    ...inserts
+  ]);
+}
+__name(replaceDashboardRows, "replaceDashboardRows");
+async function syncDashboardTables(env, eventId, dashboardValue, now) {
+  const dashboard = dashboardValue && typeof dashboardValue === "object" ? dashboardValue : {};
+  const notes = dashboard.notesCalendar && typeof dashboard.notesCalendar === "object" ? dashboard.notesCalendar : {};
+  const floorPlan = dashboard.floorPlan && typeof dashboard.floorPlan === "object" ? dashboard.floorPlan : {};
+  const guests = dashboardItems(dashboard.guests).map((guest, index) => env.DB.prepare(`
+    INSERT INTO event_guests (id, event_id, name, email, phone, adults, children, party_size, rsvp_status, invited_via, invited_at, attended, note, seating_table_id, meal, invitation_reply, sort_order, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(guest, "guest", index),
+    eventId,
+    dashboardString(guest.name),
+    dashboardString(guest.email),
+    dashboardString(guest.phone),
+    Math.max(0, dashboardInteger(guest.adults, dashboardInteger(guest.party, 1))),
+    Math.max(0, dashboardInteger(guest.children)),
+    Math.max(1, dashboardInteger(guest.party, 1)),
+    ["attending", "declined"].includes(dashboardString(guest.status)) ? dashboardString(guest.status) : "pending",
+    dashboardString(guest.invitedVia),
+    dashboardString(guest.invitedAt),
+    guest.attended == null ? null : dashboardBoolean(guest.attended),
+    dashboardString(guest.note),
+    dashboardString(guest.tableId),
+    dashboardString(guest.meal),
+    dashboardBoolean(guest.invitationReply),
+    index,
+    now
+  ));
+  const tables = dashboardItems(dashboard.tables).map((table, index) => env.DB.prepare(`
+    INSERT INTO seating_tables (id, event_id, name, capacity, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(dashboardItemId(table, "table", index), eventId, dashboardString(table.name), Math.max(1, dashboardInteger(table.capacity, 8)), index, now));
+  const shapes = dashboardItems(floorPlan.shapes).map((shape, index) => env.DB.prepare(`
+    INSERT INTO floor_plan_shapes (id, event_id, shape_type, label, shape_json, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).bind(dashboardItemId(shape, "shape", index), eventId, dashboardString(shape.type), dashboardString(shape.label), JSON.stringify(shape), index, now));
+  const vendors = dashboardItems(dashboard.vendors).map((vendor, index) => env.DB.prepare(`
+    INSERT INTO vendors (id, event_id, name, category, contact_name, email, phone, website, cost, deposit, status, note, sort_order, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(vendor, "vendor", index),
+    eventId,
+    dashboardString(vendor.name),
+    dashboardString(vendor.category) || "Other",
+    dashboardString(vendor.contact),
+    dashboardString(vendor.email),
+    dashboardString(vendor.phone),
+    dashboardString(vendor.website),
+    dashboardString(vendor.cost),
+    dashboardString(vendor.deposit),
+    dashboardString(vendor.status) || "researching",
+    dashboardString(vendor.note),
+    index,
+    now
+  ));
+  const songs = dashboardItems(dashboard.songs).map((song, index) => env.DB.prepare(`
+    INSERT INTO music_items (id, event_id, name, link, platform, content_type, moment_type, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(song, "song", index),
+    eventId,
+    dashboardString(song.name),
+    dashboardString(song.link),
+    dashboardString(song.platform),
+    dashboardString(song.contentType),
+    dashboardString(song.type) || "other",
+    index,
+    now
+  ));
+  const gifts = dashboardItems(dashboard.gifts).map((gift, index) => env.DB.prepare(`
+    INSERT INTO gifts (id, event_id, guest_id, guest_name, gift_type, amount, currency, gift_name, note, thanked, sort_order, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(gift, "gift", index),
+    eventId,
+    dashboardString(gift.guestId),
+    dashboardString(gift.guest),
+    gift.type === "item" ? "item" : "money",
+    dashboardString(gift.amount),
+    dashboardString(gift.currency) || "EUR",
+    dashboardString(gift.gift),
+    dashboardString(gift.note),
+    dashboardBoolean(gift.thanked),
+    index,
+    now
+  ));
+  const messages = dashboardItems(dashboard.messages).map((message, index) => env.DB.prepare(`
+    INSERT INTO event_messages (id, event_id, guest_id, recipient_name, email, phone, message, sent_at, direction, channel, is_read, sort_order, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(message, "message", index),
+    eventId,
+    dashboardString(message.guestId),
+    dashboardString(message.name),
+    dashboardString(message.email),
+    dashboardString(message.phone),
+    dashboardString(message.message),
+    dashboardString(message.sentAt),
+    message.direction === "sent" ? "sent" : "received",
+    dashboardString(message.channel) || "website",
+    dashboardBoolean(message.read),
+    index,
+    now
+  ));
+  const photos = dashboardItems(dashboard.photos).map((photo, index) => env.DB.prepare(`
+    INSERT INTO dashboard_photos (id, event_id, title, uploader, asset_ref, status, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(photo, "photo", index),
+    eventId,
+    dashboardString(photo.title),
+    dashboardString(photo.uploader),
+    dashboardString(photo.asset),
+    photo.status === "approved" ? "approved" : "pending",
+    index,
+    now
+  ));
+  const calendarEvents = dashboardItems(notes.events).map((calendarEvent, index) => env.DB.prepare(`
+    INSERT INTO calendar_events (id, event_id, event_date, event_time, title, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(calendarEvent, "calendar-event", index),
+    eventId,
+    dashboardString(calendarEvent.date),
+    dashboardString(calendarEvent.time),
+    dashboardString(calendarEvent.title),
+    index,
+    now
+  ));
+  const dailyNotes = notes.dailyNotes && typeof notes.dailyNotes === "object" ? Object.entries(notes.dailyNotes).filter(([, content]) => dashboardString(content).trim()).map(([date, content]) => env.DB.prepare(`
+      INSERT INTO daily_notes (event_id, note_date, content, updated_at) VALUES (?, ?, ?, ?)
+    `).bind(eventId, date, dashboardString(content), now)) : [];
+  const generalNotes = dashboardItems(notes.generalNotes).map((note, index) => env.DB.prepare(`
+    INSERT INTO general_notes (id, event_id, title, content, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+  `).bind(dashboardItemId(note, "note", index), eventId, dashboardString(note.title), dashboardString(note.content), index, now));
+  const activity = dashboardItems(dashboard.activity).map((item, index) => env.DB.prepare(`
+    INSERT INTO dashboard_activity (id, event_id, activity_text, activity_time, tone, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    dashboardItemId(item, "activity", index),
+    eventId,
+    dashboardString(item.text),
+    dashboardString(item.time),
+    dashboardString(item.tone) || "neutral",
+    index,
+    now
+  ));
+  await replaceDashboardRows(env, "event_guests", eventId, guests);
+  await replaceDashboardRows(env, "seating_tables", eventId, tables);
+  await replaceDashboardRows(env, "floor_plan_shapes", eventId, shapes);
+  await replaceDashboardRows(env, "vendors", eventId, vendors);
+  await replaceDashboardRows(env, "music_items", eventId, songs);
+  await replaceDashboardRows(env, "gifts", eventId, gifts);
+  await replaceDashboardRows(env, "event_messages", eventId, messages);
+  await replaceDashboardRows(env, "dashboard_photos", eventId, photos);
+  await replaceDashboardRows(env, "calendar_events", eventId, calendarEvents);
+  await replaceDashboardRows(env, "daily_notes", eventId, dailyNotes);
+  await replaceDashboardRows(env, "general_notes", eventId, generalNotes);
+  await replaceDashboardRows(env, "dashboard_activity", eventId, activity);
+  await env.DB.prepare(`
+    INSERT INTO dashboard_settings (event_id, site_url, published, table_shape, floor_width, floor_height, vendor_example_added, fixed_notes, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(event_id) DO UPDATE SET
+      site_url = excluded.site_url,
+      published = excluded.published,
+      table_shape = excluded.table_shape,
+      floor_width = excluded.floor_width,
+      floor_height = excluded.floor_height,
+      vendor_example_added = excluded.vendor_example_added,
+      fixed_notes = excluded.fixed_notes,
+      updated_at = excluded.updated_at
+  `).bind(
+    eventId,
+    dashboardString(dashboard.siteUrl),
+    dashboardBoolean(dashboard.published),
+    floorPlan.tableShape === "rectangle" ? "rectangle" : "round",
+    floorPlan.width == null ? null : dashboardInteger(floorPlan.width),
+    floorPlan.height == null ? null : dashboardInteger(floorPlan.height),
+    dashboardBoolean(dashboard.vendorExampleAdded),
+    dashboardString(notes.fixedNotes),
+    now
+  ).run();
+}
+__name(syncDashboardTables, "syncDashboardTables");
 async function handleEvents(request, env, userId, user, url) {
   const parts = url.pathname.split("/").filter(Boolean);
   const eventId = parts[2];
@@ -10766,6 +10972,7 @@ async function handleEvents(request, env, userId, user, url) {
         title = excluded.title,
         updated_at = excluded.updated_at
     `).bind(eventId, userId, publicSlug(eventId), planId, workspace.site.title.trim().slice(0, 200), JSON.stringify(workspace.site), JSON.stringify(workspace.dashboard), now, now).run();
+    await syncDashboardTables(env, eventId, workspace.dashboard, now);
     return response({ event: { id: eventId, updatedAt: now } }, request, env);
   }
   if (parts[3] === "assets") return handleAssets(request, env, userId, eventId, parts[4]);
@@ -10949,7 +11156,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-do4pxi/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-6G34r6/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -10981,7 +11188,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-do4pxi/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-6G34r6/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
