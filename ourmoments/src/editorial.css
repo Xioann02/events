@@ -161,9 +161,9 @@ body {
 .header-cta:hover,
 .button--dark:hover:not(:disabled) {
   color: #fff;
-  background: var(--terracotta-deep);
-  border-color: var(--terracotta-deep);
-  transform: none;
+  background: #333;
+  border-color: #333;
+  transform: translateY(-1px);
 }
 
 /* Storefront hero */

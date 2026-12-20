@@ -305,7 +305,11 @@
   <Storefront {selectedOccasionId} onCustomize={openEditor} onPreview={(templateId) => (previewDraft = createDraft(featuredOccasion(templateId), templateId))} onAccountAccess={requestAccountAccess} onBuyPlan={startWithPlan} />
 {:else if screen === 'plans'}
   <BookingSteps step={2} backLabel="Back to editing" onBack={returnToEditor} />
-  <main><PlansPage standalone title={draft.title} templateName={getTemplate(draft.templateId).name} {selectedPlanId} onBuyPlan={openCheckout} /></main>
+  <main class="storefront">
+    <div class="storefront-plans">
+      <PlansPage standalone title={draft.title} templateName={getTemplate(draft.templateId).name} {selectedPlanId} onBuyPlan={openCheckout} />
+    </div>
+  </main>
 {:else if screen === 'checkout' && order && plan}
   {#key draft.id}
     <CheckoutAccount item={order} {plan} existingAccount={account?.isSample ? null : account} error={checkoutError} onBack={openPlans} onEdit={returnToEditor} onComplete={completePurchase} />

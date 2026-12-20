@@ -1,24 +1,24 @@
 :root {
-  --surface: #f5f4ef;
-  --soft: #e7e6df;
-  --ink: #101114;
-  --muted: #65676d;
-  --accent: #3157ff;
-  --accent2: #aebeff;
+  --surface: #f5f2ea;
+  --soft: #eae4d8;
+  --ink: #1d1d1b;
+  --muted: #67655f;
+  --accent: #9a664e;
+  --accent2: #d1ad82;
   --line: rgba(16, 17, 20, .18);
   --heading: 'Helvetica Neue', 'Arial Narrow', Arial, sans-serif;
   --sans: 'Helvetica Neue', Arial, sans-serif;
   --nav-color: #fff;
   --hero-bg: #101114;
   --hero-color: #fff;
-  --hero-accent: #d7dfff;
+  --hero-accent: #e2c8aa;
   --hero-name-2: #fff;
   --section-bg: #101114;
   --section-muted: #aeb0b6;
   --section-line: rgba(255, 255, 255, .18);
-  --rsvp-bg: #dfe5ff;
+  --rsvp-bg: #ece3d5;
   --gallery-bg: #ecebe6;
-  --button-bg: #3157ff;
+  --button-bg: #9a664e;
 }
 
 body {

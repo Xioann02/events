@@ -2115,10 +2115,10 @@
       </div>
       <div class="dashboard-topbar__actions">
         {#if onViewDemoWebsite}
-          <button type="button" onclick={onViewDemoWebsite}>View guest website</button>
+          <button class="dashboard-topbar__view" type="button" onclick={onViewDemoWebsite}>View guest website</button>
         {:else}
-          <button type="button" onclick={onPreviewWebsite}>View website <ArrowSquareOutIcon size={16} weight="light" aria-hidden="true" /></button>
-          <button type="button" onclick={onEditWebsite}>Edit website</button>
+          <button class="dashboard-topbar__view" type="button" onclick={onPreviewWebsite}>View website <ArrowSquareOutIcon size={16} weight="light" aria-hidden="true" /></button>
+          <button class="dashboard-topbar__edit" type="button" onclick={onEditWebsite}>Edit website</button>
         {/if}
       </div>
     </header>
@@ -2212,6 +2212,9 @@
                 <th class="guest-action-heading"><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
+                {#if sortedGuests.length === 0}
+                  <tr class="dashboard-empty-row"><td colspan="7"><p>No guests found. Adjust your search or add your first guest.</p></td></tr>
+                {:else}
                 {#each sortedGuests as guest, index}
                   <tr>
                     <td><input class="bulk-select-checkbox" type="checkbox" checked={selectedGuestIds.includes(guest.id)} onchange={() => toggleGuestSelection(guest.id)} aria-label={`Select ${guest.name}`} /><i class={avatarTone(guest.id || guest.name)}>{guest.name.slice(0, 1)}</i><span><strong>{guest.name}</strong></span></td>
@@ -2236,6 +2239,7 @@
                     </td>
                   </tr>
                 {/each}
+                {/if}
               </tbody>
             </table>
           </div>
@@ -2393,7 +2397,11 @@
                 <th class="table-actions-heading"><span class="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
+                {#if sortedGifts.length === 0}
+                  <tr class="dashboard-empty-row"><td colspan="6"><p>No gifts found. Adjust your filters or add your first gift.</p></td></tr>
+                {:else}
                 {#each sortedGifts as gift, index}<tr class:thanked={gift.thanked}><td><input class="bulk-select-checkbox" type="checkbox" checked={selectedGiftIds.includes(gift.id)} onchange={() => toggleGiftSelection(gift.id)} aria-label={`Select gift from ${gift.guest}`} /><i class={avatarTone(gift.guestId || gift.guest)}>{gift.guest.slice(0, 1)}</i><span><strong>{gift.guest}</strong></span></td><td><span class={`gift-type gift-type--${gift.type}`}>{gift.type === 'money' ? 'Money' : 'Item'}</span></td><td><strong class="gift-value">{giftLabel(gift)}</strong></td><td><span class="gift-note">{gift.note || 'No note added'}</span></td><td><span class="gift-thank-toggle" class:active={gift.thanked}><i>{#if gift.thanked}<CheckIcon size={13} weight="light" />{/if}</i>{gift.thanked ? 'Thanked' : 'Pending'}</span></td><td class="table-row-menu-cell"><div class="guest-action-menu"><button class="guest-menu-trigger" type="button" onclick={() => toggleRowMenu('gift', gift.id)} aria-label={`Actions for gift from ${gift.guest}`} aria-haspopup="menu" aria-expanded={openRowMenuKey === `gift:${gift.id}`}><DotsThreeVerticalIcon size={18} weight="light" aria-hidden="true" /></button>{#if openRowMenuKey === `gift:${gift.id}`}<div class:opens-up={index >= sortedGifts.length - 2} class="guest-menu-popover" role="menu"><button type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; openGiftEditModal(gift) }}><PencilSimpleIcon size={16} weight="light" aria-hidden="true" />Edit</button><button class="danger" type="button" role="menuitem" onclick={() => { openRowMenuKey = ''; removeGift(gift.id) }}><TrashSimpleIcon size={17} weight="light" aria-hidden="true" />Delete</button></div>{/if}</div></td></tr>{/each}
+                {/if}
               </tbody>
             </table>
           </div>

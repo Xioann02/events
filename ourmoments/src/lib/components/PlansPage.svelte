@@ -7,7 +7,7 @@
 
 <section class:standalone class="plans-page" id="plans" aria-labelledby="plans-heading">
   <header class="plans-intro">
-    <svelte:element this={Heading} id="plans-heading">{standalone ? 'Choose your plan.' : 'Made for every celebration.'}</svelte:element>
+    <svelte:element this={Heading} id="plans-heading">Choose your plan.</svelte:element>
     {#if standalone}
       <p><strong>{title}</strong> · {templateName}</p>
     {:else}
@@ -110,7 +110,25 @@
 
   .plan-card--featured {
     border-color: var(--line-strong);
+    color: var(--ink);
+    background: #fff;
     box-shadow: 0 12px 30px rgba(11, 11, 11, 0.06);
+  }
+
+  .plan-card--featured :is(.plan-card__topline, .plan-card__description, .plan-card__price span, li) {
+    color: var(--muted);
+  }
+
+  .plan-card--featured .button--dark {
+    border-color: var(--ink);
+    color: #fff;
+    background: var(--ink);
+  }
+
+  .plan-card--featured .button--dark:hover {
+    border-color: var(--terracotta-deep);
+    color: #fff;
+    background: var(--terracotta-deep);
   }
 
   .plan-card--selected {
@@ -134,8 +152,7 @@
     flex-shrink: 0;
     padding: 5px 8px;
     border-radius: 999px;
-    color:     color: #f3eded;
-    background: #2d5c83;;
+    color: #171513;
     background: #f5e8e7;
     font-size: max(13px, 0.7rem);
     text-align: right;

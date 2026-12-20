@@ -88,6 +88,21 @@
   flex-basis: 34px;
 }
 
+.storefront-header .storefront-brand {
+  gap: 9px;
+  font-family: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  font-size: max(13px, 1.25rem);
+  letter-spacing: -.045em;
+}
+
+.storefront-header .storefront-brand .logo-mark {
+  width: 32px;
+  height: 32px;
+  border-color: currentColor;
+  border-radius: 7px;
+  flex-basis: 32px;
+}
+
 .storefront-nav,
 .storefront-footer nav {
   display: flex;
@@ -755,10 +770,15 @@
 }
 
 .storefront .storefront-plans .plan-card--featured {
-  color: #0c0c0c;
-  border-color: #3f5266;
-  background: #3f5266;
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: #fff;
   box-shadow: none;
+}
+
+.storefront .storefront-plans .plan-card--featured h2,
+.storefront .storefront-plans .plan-card--featured .plan-card__price strong {
+  color: var(--ink);
 }
 
 .storefront .storefront-plans .plan-card h2 {
@@ -782,8 +802,8 @@
 }
 
 .storefront .storefront-plans .plan-card--featured .plan-card__mark {
-  color: var(--ink);
-  background: #fff;
+  color: #1d1d1b;
+  background: #d1ad82;
 }
 
 .storefront .storefront-plans .plan-card__description,
@@ -793,7 +813,7 @@
 }
 
 .storefront .storefront-plans .plan-card--featured :is(.plan-card__topline, .plan-card__description, .plan-card li, .plan-card__price span) {
-  color: rgba(12, 12, 12, .72);
+  color: var(--muted);
 }
 
 .storefront .storefront-plans .plan-card__price strong {
@@ -813,13 +833,15 @@
 }
 
 .storefront .storefront-plans .plan-card--featured .button {
-  color: #171513;
-  background: #f7f0e8;
+  color: #fff;
+  background: var(--ink);
 }
 
 .storefront .storefront-plans .plan-card--featured .button:hover {
-  color: var(--ink);
-  background: #e6e6e1;
+  color: #fff;
+  border-color: #333;
+  background: #333;
+  transform: translateY(-1px);
 }
 
 .storefront .storefront-plans .plan-card__features,
@@ -828,11 +850,11 @@
 }
 
 .storefront .storefront-plans .plan-card--featured :is(.plan-card__features, .plan-card__feature-group + .plan-card__feature-group) {
-  border-color: rgba(12, 12, 12, .2);
+  border-color: var(--line);
 }
 
 .storefront .storefront-plans .plan-card--featured .plan-card__feature-group h3 {
-  color: #0c0c0c;
+  color: var(--ink);
 }
 
 .storefront .storefront-plans .plans-note {

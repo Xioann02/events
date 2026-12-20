@@ -537,9 +537,9 @@ export const templates = [
     id: 'monument',
     name: 'Monument 01',
     personality: 'Epic & minimal',
-    description: 'Monumental photography, oversized type and a precise flash of electric blue.',
+    description: 'Monumental photography, oversized type and a precise flash of warm terracotta.',
     price: 49,
-    palette: ['#f5f4ef', '#101114', '#3157ff', '#aebeff'],
+    palette: ['#f5f2ea', '#1d1d1b', '#9a664e', '#d1ad82'],
   },
   {
     id: 'strawberry',
